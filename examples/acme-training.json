@@ -1,0 +1,9 @@
+{
+  "base": "training",
+  "id": "acme-training",
+  "name": "Acme Training",
+  "accent": "#006FF5",
+  "background": ["#FFFFFF", "#E8F1FF"],
+  "mockup": "browser",
+  "zoomScale": 1.9
+}

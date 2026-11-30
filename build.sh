@@ -1,0 +1,68 @@
+#!/bin/bash
+# Builds VidRec.app, installs it to ~/Applications and prints the MCP setup.
+# Requires macOS 15+ and Xcode or the Command Line Tools (xcode-select --install).
+set -euo pipefail
+cd "$(dirname "$0")"
+
+APP_NAME="VidRec"
+DEST="$HOME/Applications"
+ARCH="$(uname -m)"
+
+echo "==> Building ($ARCH, release)"
+swift build -c release --arch "$ARCH"
+BIN="$(swift build -c release --arch "$ARCH" --show-bin-path)"
+
+echo "==> Assembling $APP_NAME.app"
+APP="build/$APP_NAME.app"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN/VidRec" "$APP/Contents/MacOS/VidRec"
+if [ -f "$BIN/vidrec-mcp" ]; then MCP_BIN="$BIN/vidrec-mcp"; else MCP_BIN="$BIN/VidRecMCP"; fi
+cp "$MCP_BIN" "$APP/Contents/MacOS/vidrec-mcp"
+cp Resources/Info.plist "$APP/Contents/Info.plist"
+
+if [ -f Resources/AppIcon.png ]; then
+  ICONSET="build/AppIcon.iconset"
+  rm -rf "$ICONSET"; mkdir -p "$ICONSET"
+  for s in 16 32 128 256 512; do
+    sips -z $s $s Resources/AppIcon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+    sips -z $((s*2)) $((s*2)) Resources/AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+fi
+
+# Signing: a stable identity keeps macOS permissions across rebuilds.
+# Set VIDREC_SIGN_ID to a certificate name (see: security find-identity -v -p codesigning).
+SIGN_ID="${VIDREC_SIGN_ID:-}"
+if [ -z "$SIGN_ID" ] && security find-identity -p codesigning 2>/dev/null | grep -q "VidRec Local Signing"; then
+  SIGN_ID="VidRec Local Signing"   # created by create-signing-identity.command; keeps permissions across rebuilds
+fi
+SIGN_ID="${SIGN_ID:--}"
+echo "==> Signing with identity: $SIGN_ID"
+codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/vidrec-mcp"
+codesign --force --sign "$SIGN_ID" --identifier com.amiros.vidrec "$APP"
+
+echo "==> Installing to $DEST"
+mkdir -p "$DEST"
+pkill -x "$APP_NAME" 2>/dev/null || true
+pkill -x StepReel 2>/dev/null || true  # quit the app under its old name
+rm -rf "$DEST/$APP_NAME.app"
+cp -R "$APP" "$DEST/"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/$APP_NAME.app" || true
+
+MCP="$DEST/$APP_NAME.app/Contents/MacOS/vidrec-mcp"
+cat <<EOF
+
+Done: $DEST/$APP_NAME.app
+
+Next:
+  1. open "$DEST/$APP_NAME.app"
+  2. Grant Screen Recording and Accessibility when asked (System Settings > Privacy & Security),
+     then quit and reopen VidRec once.
+  3. Connect Claude:
+       Claude Code:     claude mcp add vidrec -s user -- "$MCP"
+       Claude Desktop:  add to ~/Library/Application Support/Claude/claude_desktop_config.json
+                        "vidrec": { "command": "$MCP" }
+
+Note: with ad-hoc signing (no VIDREC_SIGN_ID) macOS may ask for permissions again after each rebuild.
+EOF
