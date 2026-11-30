@@ -35,17 +35,17 @@ final class Renderer {
         let id = meta.id
         let dir = ProjectStore.dir(id)
         let raw = ProjectStore.rawVideo(id)
-        guard FileManager.default.fileExists(atPath: raw.path) else { throw VidRecError.message("raw.mov missing for \(id)") }
+        guard FileManager.default.fileExists(atPath: raw.path) else { throw AgentCutError.message("raw.mov missing for \(id)") }
         let log = (try? ProjectStore.load(EventLog.self, id, "events.json")) ?? EventLog()
         let steps = (try? ProjectStore.load([Step].self, id, "steps.json")) ?? []
 
         let asset = AVURLAsset(url: raw)
         guard let vTrack = try await asset.loadTracks(withMediaType: .video).first else {
-            throw VidRecError.message("No video track in recording")
+            throw AgentCutError.message("No video track in recording")
         }
         let natural = try await vTrack.load(.naturalSize)
         let duration = try await asset.load(.duration).seconds
-        guard duration > 0.1 else { throw VidRecError.message("Recording is empty") }
+        guard duration > 0.1 else { throw AgentCutError.message("Recording is empty") }
 
         let tpl = options.template
         var mockup = options.mockup ?? tpl.mockup
@@ -142,9 +142,9 @@ final class Renderer {
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
         ])
         rOut.alwaysCopiesSampleData = false
-        guard reader.canAdd(rOut) else { throw VidRecError.message("Cannot read recording") }
+        guard reader.canAdd(rOut) else { throw AgentCutError.message("Cannot read recording") }
         reader.add(rOut)
-        guard reader.startReading() else { throw reader.error ?? VidRecError.message("Cannot read recording") }
+        guard reader.startReading() else { throw reader.error ?? AgentCutError.message("Cannot read recording") }
 
         // Writer
         let tmp = dir.appendingPathComponent("render-tmp.mov")
@@ -170,9 +170,9 @@ final class Renderer {
             kCVPixelBufferHeightKey as String: H,
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
         ])
-        guard writer.canAdd(vIn) else { throw VidRecError.message("Cannot create output video") }
+        guard writer.canAdd(vIn) else { throw AgentCutError.message("Cannot create output video") }
         writer.add(vIn)
-        guard writer.startWriting() else { throw writer.error ?? VidRecError.message("Cannot start writing") }
+        guard writer.startWriting() else { throw writer.error ?? AgentCutError.message("Cannot start writing") }
         writer.startSession(atSourceTime: .zero)
 
         let colorSpace = Art.sRGB
@@ -254,14 +254,14 @@ final class Renderer {
             }
             out = out.cropped(to: canvasRect)
 
-            guard let pool = adaptor.pixelBufferPool else { throw writer.error ?? VidRecError.message("Writer pool unavailable") }
+            guard let pool = adaptor.pixelBufferPool else { throw writer.error ?? AgentCutError.message("Writer pool unavailable") }
             var dstOut: CVPixelBuffer?
             CVPixelBufferPoolCreatePixelBuffer(nil, pool, &dstOut)
-            guard let dst = dstOut else { throw VidRecError.message("Out of frame buffers") }
+            guard let dst = dstOut else { throw AgentCutError.message("Out of frame buffers") }
             ci.render(out, to: dst, bounds: canvasRect, colorSpace: colorSpace)
             while !vIn.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 2_000_000) }
             if !adaptor.append(dst, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: timescale)) {
-                throw writer.error ?? VidRecError.message("Failed writing frame \(i)")
+                throw writer.error ?? AgentCutError.message("Failed writing frame \(i)")
             }
             if i % 20 == 0 { progress(Double(i) / Double(n) * 0.95) }
         }
@@ -269,7 +269,7 @@ final class Renderer {
         vIn.markAsFinished()
         await writer.finishWriting()
         reader.cancelReading()
-        guard writer.status == .completed else { throw writer.error ?? VidRecError.message("Render failed") }
+        guard writer.status == .completed else { throw writer.error ?? AgentCutError.message("Render failed") }
 
         // Mux audio
         let rendersDir = dir.appendingPathComponent("renders", isDirectory: true)
@@ -318,7 +318,7 @@ final class Renderer {
         }
         try? FileManager.default.removeItem(at: out)
         guard let ex = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) else {
-            throw VidRecError.message("Cannot create export session")
+            throw AgentCutError.message("Cannot create export session")
         }
         try await ex.export(to: out, as: .mp4)
         try? FileManager.default.removeItem(at: workDir.appendingPathComponent("audio-mix.m4a"))

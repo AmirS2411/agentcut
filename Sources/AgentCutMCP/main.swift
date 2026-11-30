@@ -1,4 +1,4 @@
-// vidrec-mcp: a stdio MCP server that bridges AI agents to the VidRec app's local API.
+// agentcut-mcp: a stdio MCP server that bridges AI agents to the AgentCut app's local API.
 // The app holds the Screen Recording / Accessibility permissions; this bridge only forwards calls.
 
 import Foundation
@@ -7,14 +7,14 @@ import FoundationNetworking
 #endif
 
 let version = "0.1.0"
-let bundleID = "com.amiros.vidrec"
-let port = ProcessInfo.processInfo.environment["VIDREC_PORT"] ?? "7878"
+let bundleID = "com.amiros.agentcut"
+let port = ProcessInfo.processInfo.environment["AGENTCUT_PORT"] ?? "7878"
 let apiBase = "http://127.0.0.1:\(port)"
 let tokenURL = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent("Library/Application Support/VidRec/api-token")
+    .appendingPathComponent("Library/Application Support/AgentCut/api-token")
 
 func log(_ s: String) {
-    FileHandle.standardError.write(Data("[vidrec-mcp] \(s)\n".utf8))
+    FileHandle.standardError.write(Data("[agentcut-mcp] \(s)\n".utf8))
 }
 
 func token() -> String {
@@ -31,7 +31,7 @@ func http(_ method: String, _ path: String, _ body: [String: Any]? = nil, timeou
     var req = URLRequest(url: url)
     req.httpMethod = method
     req.timeoutInterval = timeout
-    req.setValue(token(), forHTTPHeaderField: "X-VidRec-Token")
+    req.setValue(token(), forHTTPHeaderField: "X-AgentCut-Token")
     req.setValue("application/json", forHTTPHeaderField: "Content-Type")
     if let b = body { req.httpBody = try? JSONSerialization.data(withJSONObject: b) }
     let sem = DispatchSemaphore(value: 0)
@@ -53,8 +53,8 @@ func appRunning() -> Bool { http("GET", "/health", timeout: 2).0 == 200 }
 
 func ensureApp() -> Bool {
     if appRunning() { return true }
-    log("VidRec is not running, launching it")
-    for args in [["-g", "-b", bundleID], ["-g", "-a", "VidRec"]] {
+    log("AgentCut is not running, launching it")
+    for args in [["-g", "-b", bundleID], ["-g", "-a", "AgentCut"]] {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
         p.arguments = args
@@ -76,16 +76,16 @@ func schema(_ props: [String: Any], required: [String] = []) -> [String: Any] {
 }
 
 let tools: [[String: Any]] = [
-    ["name": "vidrec_status",
-     "description": "Get VidRec status: whether it is recording, elapsed time, live step count and permission state.",
+    ["name": "agentcut_status",
+     "description": "Get AgentCut status: whether it is recording, elapsed time, live step count and permission state.",
      "inputSchema": schema([:])],
-    ["name": "vidrec_list_sources",
+    ["name": "agentcut_list_sources",
      "description": "List recordable sources: displays, windows (with ids), apps (bundle ids) and connected iPhones/iPads. Use before starting a recording.",
      "inputSchema": schema(["kind": ["type": "string", "enum": ["display", "window", "app", "iphone"], "description": "Optional filter"]])],
-    ["name": "vidrec_list_templates",
+    ["name": "agentcut_list_templates",
      "description": "List video templates (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial and custom ones) plus available mockups and aspect ratios.",
      "inputSchema": schema([:])],
-    ["name": "vidrec_start_recording",
+    ["name": "agentcut_start_recording",
      "description": "Start recording the screen, a window, an app, a region or a USB iPhone. Clicks, shortcuts and cursor movement are tracked for auto-zoom and automatic step-by-step instructions. For browser work, record the browser window (source_kind=window, source_id='Google Chrome').",
      "inputSchema": schema([
         "source_kind": ["type": "string", "enum": ["display", "window", "app", "region", "iphone"], "description": "What to record. Default: display"],
@@ -99,53 +99,53 @@ let tools: [[String: Any]] = [
         "auto_render": ["type": "boolean", "description": "Render the video with the template automatically after stop. Default true"],
         "countdown": ["type": "integer", "description": "Seconds of countdown before recording. Default 0"],
      ])],
-    ["name": "vidrec_add_step",
+    ["name": "agentcut_add_step",
      "description": "Add a documented step to the current recording, right before performing the action. The title becomes an on-video caption and a guide step with a screenshot. Optional x/y (0-1, relative to the recorded area, top-left origin) zooms the camera to that spot.",
      "inputSchema": schema([
         "title": ["type": "string", "description": "Imperative instruction, e.g. 'Click Create account'"],
         "detail": ["type": "string", "description": "Optional extra explanation"],
         "x": ["type": "number"], "y": ["type": "number"],
      ], required: ["title"])],
-    ["name": "vidrec_add_marker",
+    ["name": "agentcut_add_marker",
      "description": "Drop a named marker (chapter point) in the current recording.",
      "inputSchema": schema(["label": ["type": "string"]], required: ["label"])],
-    ["name": "vidrec_focus",
+    ["name": "agentcut_focus",
      "description": "Zoom the camera to a point for a while (manual auto-focus). x/y are 0-1 relative to the recorded area, top-left origin.",
      "inputSchema": schema([
         "x": ["type": "number"], "y": ["type": "number"],
         "scale": ["type": "number", "description": "Zoom factor 1-4, default 2"],
         "duration": ["type": "number", "description": "Seconds, default 3"],
      ], required: ["x", "y"])],
-    ["name": "vidrec_stop_recording",
+    ["name": "agentcut_stop_recording",
      "description": "Stop the current recording. Returns the project id, steps with screenshot paths, guide paths, and starts the template render if auto_render was on.",
      "inputSchema": schema([:])],
-    ["name": "vidrec_render",
-     "description": "Render a recording to MP4 with a template (auto-zoom, mockup frame, background, captions). Waits up to ~50s; if still rendering, poll vidrec_get_project.",
+    ["name": "agentcut_render",
+     "description": "Render a recording to MP4 with a template (auto-zoom, mockup frame, background, captions). Waits up to ~50s; if still rendering, poll agentcut_get_project.",
      "inputSchema": schema([
         "project_id": ["type": "string"],
         "template": ["type": "string", "description": "Template id; defaults to the one used when recording"],
         "mockup": ["type": "string", "enum": ["none", "window", "browser", "laptop", "iphone", "ipad"]],
         "aspect": ["type": "string", "enum": ["16:9", "9:16", "1:1", "4:3", "source"]],
      ], required: ["project_id"])],
-    ["name": "vidrec_export_guide",
+    ["name": "agentcut_export_guide",
      "description": "(Re)generate the step-by-step guide (Markdown + self-contained HTML with screenshots) for a recording.",
      "inputSchema": schema(["project_id": ["type": "string"]], required: ["project_id"])],
-    ["name": "vidrec_list_projects",
+    ["name": "agentcut_list_projects",
      "description": "List recent recordings with ids, titles, durations and rendered files.",
      "inputSchema": schema([:])],
-    ["name": "vidrec_get_project",
+    ["name": "agentcut_get_project",
      "description": "Get a recording's details: steps, screenshots, guide paths, renders and render progress.",
      "inputSchema": schema(["project_id": ["type": "string"]], required: ["project_id"])],
-    ["name": "vidrec_request_permissions",
+    ["name": "agentcut_request_permissions",
      "description": "Ask macOS for Screen Recording and Accessibility permissions (the user must approve in System Settings).",
      "inputSchema": schema([:])],
 ]
 
 let instructions = """
-VidRec records screen activity on this Mac and turns it into polished videos and step-by-step guides.
-Workflow: vidrec_list_sources -> vidrec_start_recording (pick a template that matches the use case) -> \
-perform the task, calling vidrec_add_step with a short imperative title before each meaningful action -> \
-vidrec_stop_recording -> vidrec_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
+AgentCut records screen activity on this Mac and turns it into polished videos and step-by-step guides.
+Workflow: agentcut_list_sources -> agentcut_start_recording (pick a template that matches the use case) -> \
+perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> \
+agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
 For browser tasks record the browser window, not the whole display. Keep steps short ("Click Save", "Enter your email").
 """
 
@@ -153,18 +153,18 @@ For browser tasks record the browser window, not the whole display. Keep steps s
 
 func callTool(_ name: String, _ a: [String: Any]) -> (Any, Bool) {
     guard ensureApp() else {
-        return (["error": "VidRec app is not running and could not be launched. Install it in ~/Applications and open it once."], true)
+        return (["error": "AgentCut app is not running and could not be launched. Install it in ~/Applications and open it once."], true)
     }
     func done(_ r: (Int, Any?)) -> (Any, Bool) {
         (r.1 ?? ["error": "no response"], r.0 < 200 || r.0 >= 300)
     }
     switch name {
-    case "vidrec_status": return done(http("GET", "/status"))
-    case "vidrec_list_sources":
+    case "agentcut_status": return done(http("GET", "/status"))
+    case "agentcut_list_sources":
         let k = (a["kind"] as? String).map { "?kind=\($0)" } ?? ""
         return done(http("GET", "/sources\(k)"))
-    case "vidrec_list_templates": return done(http("GET", "/templates"))
-    case "vidrec_start_recording":
+    case "agentcut_list_templates": return done(http("GET", "/templates"))
+    case "agentcut_start_recording":
         var source: [String: Any] = ["kind": a["source_kind"] as? String ?? "display"]
         if let id = a["source_id"] { source["id"] = "\(id)" }
         if let r = a["region"] { source["rect"] = r }
@@ -173,20 +173,20 @@ func callTool(_ name: String, _ a: [String: Any]) -> (Any, Bool) {
             if let v = a[k] { body[k] = v }
         }
         return done(http("POST", "/record/start", body, timeout: 30))
-    case "vidrec_add_step": return done(http("POST", "/step", a))
-    case "vidrec_add_marker": return done(http("POST", "/marker", a))
-    case "vidrec_focus": return done(http("POST", "/focus", a))
-    case "vidrec_stop_recording": return done(http("POST", "/record/stop", [:], timeout: 180))
-    case "vidrec_render":
+    case "agentcut_add_step": return done(http("POST", "/step", a))
+    case "agentcut_add_marker": return done(http("POST", "/marker", a))
+    case "agentcut_focus": return done(http("POST", "/focus", a))
+    case "agentcut_stop_recording": return done(http("POST", "/record/stop", [:], timeout: 180))
+    case "agentcut_render":
         var body = a
         body["wait"] = true
         return done(http("POST", "/render", body, timeout: 75))
-    case "vidrec_export_guide": return done(http("POST", "/guide", a))
-    case "vidrec_list_projects": return done(http("GET", "/projects"))
-    case "vidrec_get_project":
+    case "agentcut_export_guide": return done(http("POST", "/guide", a))
+    case "agentcut_list_projects": return done(http("GET", "/projects"))
+    case "agentcut_get_project":
         let id = (a["project_id"] as? String ?? "").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
         return done(http("GET", "/projects/\(id)"))
-    case "vidrec_request_permissions": return done(http("POST", "/permissions/request"))
+    case "agentcut_request_permissions": return done(http("POST", "/permissions/request"))
     default: return (["error": "Unknown tool \(name)"], true)
     }
 }
@@ -208,7 +208,7 @@ func pretty(_ v: Any) -> String {
 }
 
 if CommandLine.arguments.contains("--help") || CommandLine.arguments.contains("-h") {
-    print("vidrec-mcp \(version): MCP stdio server for VidRec. Add it to your MCP client as a command; it talks to the VidRec app on \(apiBase).")
+    print("agentcut-mcp \(version): MCP stdio server for AgentCut. Add it to your MCP client as a command; it talks to the AgentCut app on \(apiBase).")
     exit(0)
 }
 
@@ -225,7 +225,7 @@ while let line = readLine(strippingNewline: true) {
         send(["jsonrpc": "2.0", "id": id, "result": [
             "protocolVersion": params["protocolVersion"] as? String ?? "2025-06-18",
             "capabilities": ["tools": ["listChanged": false]],
-            "serverInfo": ["name": "vidrec", "version": version],
+            "serverInfo": ["name": "agentcut", "version": version],
             "instructions": instructions,
         ]])
     case "ping":

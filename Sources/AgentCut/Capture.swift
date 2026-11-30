@@ -74,7 +74,7 @@ enum BrowserContent {
 
 @MainActor
 enum SourceResolver {
-    static let selfBundle = Bundle.main.bundleIdentifier ?? "com.amiros.vidrec"
+    static let selfBundle = Bundle.main.bundleIdentifier ?? "com.amiros.agentcut"
     static let simulatorBundle = "com.apple.iphonesimulator"
 
     static func content() async throws -> SCShareableContent {
@@ -149,7 +149,7 @@ enum SourceResolver {
             } else {
                 d = c.displays.first { $0.displayID == CGMainDisplayID() } ?? c.displays.first
             }
-            guard let display = d else { throw VidRecError.message("Display not found") }
+            guard let display = d else { throw AgentCutError.message("Display not found") }
             let rect = CGDisplayBounds(display.displayID)
             let s = scale(for: display.displayID)
             let filter = SCContentFilter(display: display, excludingApplications: selfApps, exceptingWindows: [])
@@ -172,7 +172,7 @@ enum SourceResolver {
                 let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
                 w = wins.first { $0.owningApplication?.bundleIdentifier == front } ?? wins.first
             }
-            guard let window = w else { throw VidRecError.message("Window not found. Call list_sources for valid ids.") }
+            guard let window = w else { throw AgentCutError.message("Window not found. Call list_sources for valid ids.") }
             let filter = SCContentFilter(desktopIndependentWindow: window)
             let s = CGFloat(filter.pointPixelScale)
             let size = filter.contentRect.size
@@ -197,12 +197,12 @@ enum SourceResolver {
             let bundle = spec.id ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
             guard let app = c.applications.first(where: { $0.bundleIdentifier == bundle })
                     ?? c.applications.first(where: { $0.applicationName.lowercased() == bundle.lowercased() }) else {
-                throw VidRecError.message("App \(bundle) not found or has no windows")
+                throw AgentCutError.message("App \(bundle) not found or has no windows")
             }
             let appWins = usableWindows(c).filter { $0.owningApplication?.bundleIdentifier == app.bundleIdentifier }
             let biggest = appWins.max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
             let center = biggest.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) } ?? .zero
-            guard let display = display(containing: center, in: c) else { throw VidRecError.message("No display") }
+            guard let display = display(containing: center, in: c) else { throw AgentCutError.message("No display") }
             let rect = CGDisplayBounds(display.displayID)
             let s = scale(for: display.displayID)
             let filter = SCContentFilter(display: display, including: [app], exceptingWindows: [])
@@ -213,11 +213,11 @@ enum SourceResolver {
 
         case .region:
             guard let r = spec.rect, r.count == 4, r[2] > 10, r[3] > 10 else {
-                throw VidRecError.message("Region needs rect [x, y, width, height] in screen points")
+                throw AgentCutError.message("Region needs rect [x, y, width, height] in screen points")
             }
             let rect = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
             guard let display = display(containing: CGPoint(x: rect.midX, y: rect.midY), in: c) else {
-                throw VidRecError.message("No display for region")
+                throw AgentCutError.message("No display for region")
             }
             let db = CGDisplayBounds(display.displayID)
             let clipped = rect.intersection(db)
@@ -231,7 +231,7 @@ enum SourceResolver {
                                  isMobile: false)
 
         case .iphone:
-            throw VidRecError.message("iPhone sources use the device recorder")
+            throw AgentCutError.message("iPhone sources use the device recorder")
         }
     }
 }
@@ -241,7 +241,7 @@ enum SourceResolver {
 final class ScreenRecorder: NSObject, SCStreamDelegate, SCRecordingOutputDelegate, SCStreamOutput {
     private var stream: SCStream?
     private var recording: SCRecordingOutput?
-    private let queue = DispatchQueue(label: "vidrec.capture")
+    private let queue = DispatchQueue(label: "agentcut.capture")
     private let lock = NSLock()
     private var _startedAt: Double?
     private var _finished = false
@@ -336,7 +336,7 @@ enum DeviceScreens {
             return d
         }
         guard let d = all.first else {
-            throw VidRecError.message("No iPhone or iPad found. Connect it with a cable, unlock it and tap Trust. It can take a few seconds to appear. For the iOS Simulator, record its window instead.")
+            throw AgentCutError.message("No iPhone or iPad found. Connect it with a cable, unlock it and tap Trust. It can take a few seconds to appear. For the iOS Simulator, record its window instead.")
         }
         return d
     }
@@ -354,9 +354,9 @@ final class DeviceRecorder: NSObject, AVCaptureFileOutputRecordingDelegate {
     func start(device: AVCaptureDevice, url: URL) throws {
         let input = try AVCaptureDeviceInput(device: device)
         session.beginConfiguration()
-        guard session.canAddInput(input) else { throw VidRecError.message("Cannot use \(device.localizedName)") }
+        guard session.canAddInput(input) else { throw AgentCutError.message("Cannot use \(device.localizedName)") }
         session.addInput(input)
-        guard session.canAddOutput(output) else { throw VidRecError.message("Cannot record \(device.localizedName)") }
+        guard session.canAddOutput(output) else { throw AgentCutError.message("Cannot record \(device.localizedName)") }
         session.addOutput(output)
         session.commitConfiguration()
         session.startRunning()

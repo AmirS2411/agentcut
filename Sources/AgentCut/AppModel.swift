@@ -210,11 +210,11 @@ final class AppModel: ObservableObject {
     // MARK: Recording
 
     func start(_ r: StartRequest) async throws -> ProjectMeta {
-        guard session == nil, countdown == 0 else { throw VidRecError.message("Already recording") }
+        guard session == nil, countdown == 0 else { throw AgentCutError.message("Already recording") }
         let spec = r.source ?? SourceSpec(kind: .display)
         if spec.kind != .iphone && !Permissions.screen {
             Permissions.requestScreen()
-            throw VidRecError.message("Screen Recording permission is required. Enable VidRec in System Settings > Privacy & Security > Screen & System Audio Recording, then relaunch VidRec.")
+            throw AgentCutError.message("Screen Recording permission is required. Enable AgentCut in System Settings > Privacy & Security > Screen & System Audio Recording, then relaunch AgentCut.")
         }
         // Accessibility is optional (click labels). Never prompt on start: the system dialog would land in the recording.
 
@@ -260,7 +260,7 @@ final class AppModel: ObservableObject {
     }
 
     func stop() async throws -> (ProjectMeta, [Step]) {
-        guard let s = session else { throw VidRecError.message("Not recording") }
+        guard let s = session else { throw AgentCutError.message("Not recording") }
         isFinishing = true
         defer { isFinishing = false }
         tick?.invalidate()
@@ -285,19 +285,19 @@ final class AppModel: ObservableObject {
     }
 
     func addStep(title: String, detail: String?, point: NPoint?) throws -> Int {
-        guard let s = session else { throw VidRecError.message("Not recording") }
+        guard let s = session else { throw AgentCutError.message("Not recording") }
         let n = s.addStep(title: title, detail: detail, point: point)
         liveSteps = n
         return n
     }
 
     func addMarker(_ label: String) throws {
-        guard let s = session else { throw VidRecError.message("Not recording") }
+        guard let s = session else { throw AgentCutError.message("Not recording") }
         s.addMarker(label)
     }
 
     func addFocus(point: NPoint, scale: Double, duration: Double) throws {
-        guard let s = session else { throw VidRecError.message("Not recording") }
+        guard let s = session else { throw AgentCutError.message("Not recording") }
         s.addFocus(point: point, scale: scale, duration: duration)
     }
 
@@ -336,7 +336,7 @@ final class AppModel: ObservableObject {
     // MARK: Rendering
 
     func startRender(projectID: String, templateID: String?, mockup: MockupKind?, aspect: AspectRatio?) throws {
-        guard let meta = project(projectID) else { throw VidRecError.message("Project \(projectID) not found") }
+        guard let meta = project(projectID) else { throw AgentCutError.message("Project \(projectID) not found") }
         if case .running = renderState[projectID] { return }
         let tpl = template(templateID ?? meta.template)
         let opts = RenderOptions(template: tpl, mockup: mockup, aspect: aspect)
@@ -373,9 +373,9 @@ final class AppModel: ObservableObject {
     }
 
     func exportGuide(projectID: String) throws -> (URL, URL) {
-        guard var meta = project(projectID) else { throw VidRecError.message("Project \(projectID) not found") }
+        guard var meta = project(projectID) else { throw AgentCutError.message("Project \(projectID) not found") }
         let steps = (try? ProjectStore.load([Step].self, projectID, "steps.json")) ?? []
-        guard !steps.isEmpty else { throw VidRecError.message("This recording has no steps") }
+        guard !steps.isEmpty else { throw AgentCutError.message("This recording has no steps") }
         let (md, html) = try GuideExporter.export(meta: meta, steps: steps)
         meta.guideMarkdown = md.lastPathComponent
         meta.guideHTML = html.lastPathComponent

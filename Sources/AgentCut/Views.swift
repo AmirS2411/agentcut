@@ -247,7 +247,7 @@ struct RecordView: View {
 
     private var hint: String {
         switch model.selKind {
-        case .display: return "Records the whole screen. VidRec's own windows are hidden from the recording."
+        case .display: return "Records the whole screen. AgentCut's own windows are hidden from the recording."
         case .window: return "Records one window, even when it moves or is covered. Pick the Simulator window to record iOS apps with clicks tracked."
         case .app: return "Records every window of one app on its display."
         case .iphone: return filtered.isEmpty
@@ -282,7 +282,7 @@ struct ProjectsView: View {
                     ProjectDetail(project: p).id(p.id)
                 } else {
                     ContentUnavailableView("Select a recording", systemImage: "film",
-                                           description: Text("Recordings are saved in ~/Movies/VidRec"))
+                                           description: Text("Recordings are saved in ~/Movies/AgentCut"))
                 }
             }
             .frame(minWidth: 480, maxWidth: .infinity, maxHeight: .infinity)
@@ -452,14 +452,14 @@ struct TemplatesView: View {
 
 struct AgentsView: View {
     private var mcpPath: String {
-        Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/vidrec-mcp").path
+        Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/agentcut-mcp").path
     }
 
     private var desktopConfig: String {
         """
         {
           "mcpServers": {
-            "vidrec": {
+            "agentcut": {
               "command": "\(mcpPath)"
             }
           }
@@ -467,13 +467,13 @@ struct AgentsView: View {
         """
     }
 
-    private var claudeCodeCommand: String { "claude mcp add vidrec -s user -- \"\(mcpPath)\"" }
+    private var claudeCodeCommand: String { "claude mcp add agentcut -s user -- \"\(mcpPath)\"" }
 
     private var curlExample: String {
         """
         TOKEN=$(cat "\(APIToken.url.path)")
-        curl -s -H "X-VidRec-Token: $TOKEN" http://127.0.0.1:\(ControlServer.port)/status
-        curl -s -H "X-VidRec-Token: $TOKEN" -d '{"source":{"kind":"window","id":"Google Chrome"},"template":"onboarding","title":"Create an account"}' http://127.0.0.1:\(ControlServer.port)/record/start
+        curl -s -H "X-AgentCut-Token: $TOKEN" http://127.0.0.1:\(ControlServer.port)/status
+        curl -s -H "X-AgentCut-Token: $TOKEN" -d '{"source":{"kind":"window","id":"Google Chrome"},"template":"onboarding","title":"Create an account"}' http://127.0.0.1:\(ControlServer.port)/record/start
         """
     }
 
@@ -481,12 +481,12 @@ struct AgentsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("AI Agents").font(.largeTitle.weight(.bold))
-                Text("VidRec ships an MCP server so Claude (Desktop, Code, Cowork) and other agents can list sources, start and stop recordings, add narrated steps, focus the camera, render with templates and export guides.")
+                Text("AgentCut ships an MCP server so Claude (Desktop, Code, Cowork) and other agents can list sources, start and stop recordings, add narrated steps, focus the camera, render with templates and export guides.")
                     .foregroundStyle(.secondary)
                 CodeBox(title: "Claude Code", code: claudeCodeCommand)
                 CodeBox(title: "Claude Desktop (claude_desktop_config.json)", code: desktopConfig)
                 CodeBox(title: "Local HTTP API", code: curlExample)
-                Text("Typical agent flow: vidrec_list_sources → vidrec_start_recording → (agent works, calling vidrec_add_step before each action) → vidrec_stop_recording → vidrec_render.")
+                Text("Typical agent flow: agentcut_list_sources → agentcut_start_recording → (agent works, calling agentcut_add_step before each action) → agentcut_stop_recording → agentcut_render.")
                     .font(.callout)
             }
             .padding(28)

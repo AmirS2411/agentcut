@@ -3,12 +3,12 @@ import AppKit
 import Carbon.HIToolbox
 
 @main
-struct VidRecApp: App {
+struct AgentCutApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppModel.shared
 
     var body: some Scene {
-        WindowGroup("VidRec", id: "main") {
+        WindowGroup("AgentCut", id: "main") {
             MainView()
                 .environmentObject(model)
                 .frame(minWidth: 960, minHeight: 640)
@@ -150,12 +150,12 @@ struct MenuContent: View {
             Button("Start Recording (⌃⌥⌘R)") { model.toggleRecording() }
         }
         Divider()
-        Button("Open VidRec") {
+        Button("Open AgentCut") {
             openWindow(id: "main")
             NSApp.activate()
         }
         Button("Open Recordings Folder") { NSWorkspace.shared.open(ProjectStore.root) }
         Divider()
-        Button("Quit VidRec") { NSApp.terminate(nil) }
+        Button("Quit AgentCut") { NSApp.terminate(nil) }
     }
 }

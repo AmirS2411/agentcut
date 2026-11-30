@@ -81,10 +81,10 @@ struct HTTPResponse {
 
 final class ControlServer {
     static let shared = ControlServer()
-    static let port: UInt16 = UInt16(ProcessInfo.processInfo.environment["VIDREC_PORT"] ?? "") ?? 7878
+    static let port: UInt16 = UInt16(ProcessInfo.processInfo.environment["AGENTCUT_PORT"] ?? "") ?? 7878
 
     private var listener: NWListener?
-    private let queue = DispatchQueue(label: "vidrec.api")
+    private let queue = DispatchQueue(label: "agentcut.api")
     private var usedFallback = false
 
     func start() {
@@ -106,7 +106,7 @@ final class ControlServer {
         if let l = try? NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: Self.port)!) {
             listen(l)
         } else {
-            NSLog("VidRec: could not open API port \(Self.port)")
+            NSLog("AgentCut: could not open API port \(Self.port)")
         }
     }
 
@@ -114,7 +114,7 @@ final class ControlServer {
         l.newConnectionHandler = { [weak self] c in self?.accept(c) }
         l.stateUpdateHandler = { [weak self] state in
             if case .failed(let e) = state {
-                NSLog("VidRec API listener failed: \(e)")
+                NSLog("AgentCut API listener failed: \(e)")
                 self?.queue.async { self?.startFallback() }
             }
         }

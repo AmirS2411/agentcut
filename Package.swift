@@ -2,16 +2,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "VidRec",
+    name: "AgentCut",
     platforms: [.macOS("15.0")],
     products: [
-        .executable(name: "VidRec", targets: ["VidRec"]),
-        .executable(name: "vidrec-mcp", targets: ["VidRecMCP"]),
+        .executable(name: "AgentCut", targets: ["AgentCut"]),
+        .executable(name: "agentcut-mcp", targets: ["AgentCutMCP"]),
     ],
     targets: [
         .executableTarget(
-            name: "VidRec",
-            path: "Sources/VidRec",
+            name: "AgentCut",
+            path: "Sources/AgentCut",
             linkerSettings: [
                 .linkedFramework("ScreenCaptureKit"),
                 .linkedFramework("AVFoundation"),
@@ -21,8 +21,8 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "VidRecMCP",
-            path: "Sources/VidRecMCP"
+            name: "AgentCutMCP",
+            path: "Sources/AgentCutMCP"
         ),
     ]
 )

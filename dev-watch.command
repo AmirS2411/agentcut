@@ -1,9 +1,9 @@
 #!/bin/bash
-# VidRec dev watcher: rebuilds and reinstalls on every source change.
+# AgentCut dev watcher: rebuilds and reinstalls on every source change.
 # Writes build.log (full output) and build.status (OK / FAILED / BUILDING). Keep this window open.
 cd "$(dirname "$0")"
 last=""
-echo "VidRec dev watcher running in $(pwd). Keep this window open; close it to stop."
+echo "AgentCut dev watcher running in $(pwd). Keep this window open; close it to stop."
 while true; do
   sig=$(find Sources Package.swift Resources build.sh -type f -exec stat -f '%m %N' {} + 2>/dev/null | md5)
   if [ "$sig" != "$last" ]; then

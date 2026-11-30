@@ -31,14 +31,14 @@ enum APIRouter {
         do {
             return try decoder.decode(T.self, from: req.body.isEmpty ? Data("{}".utf8) : req.body)
         } catch {
-            throw VidRecError.message("Invalid request body: \(error)")
+            throw AgentCutError.message("Invalid request body: \(error)")
         }
     }
 
     static func handle(_ req: HTTPRequest) async -> HTTPResponse {
-        if req.path == "/health" { return .json(["ok": true, "app": "VidRec", "version": appVersion]) }
-        guard req.headers["x-vidrec-token"] == APIToken.value else {
-            return .json(["error": "Missing or invalid X-VidRec-Token header. The token is in \(APIToken.url.path)"], status: 401)
+        if req.path == "/health" { return .json(["ok": true, "app": "AgentCut", "version": appVersion]) }
+        guard req.headers["x-agentcut-token"] == APIToken.value else {
+            return .json(["error": "Missing or invalid X-AgentCut-Token header. The token is in \(APIToken.url.path)"], status: 401)
         }
         let m = AppModel.shared
         do {
@@ -142,7 +142,7 @@ enum APIRouter {
     static func status() -> [String: Any] {
         let m = AppModel.shared
         return [
-            "app": "VidRec",
+            "app": "AgentCut",
             "version": appVersion,
             "recording": m.isRecording,
             "finishing": m.isFinishing,

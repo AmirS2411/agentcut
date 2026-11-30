@@ -3,7 +3,7 @@ import CoreGraphics
 
 // MARK: - Errors
 
-enum VidRecError: LocalizedError {
+enum AgentCutError: LocalizedError {
     case message(String)
     var errorDescription: String? {
         switch self { case .message(let m): return m }
@@ -121,9 +121,9 @@ struct ProjectMeta: Codable, Identifiable {
 
 enum ProjectStore {
     static let defaultRoot = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Movies/VidRec", isDirectory: true)
+        .appendingPathComponent("Movies/AgentCut", isDirectory: true)
 
-    /// Recordings folder: user setting "recordingsFolder" (Record screen > Save to), else ~/Movies/VidRec.
+    /// Recordings folder: user setting "recordingsFolder" (Record screen > Save to), else ~/Movies/AgentCut.
     static var root: URL {
         let custom = UserDefaults.standard.string(forKey: "recordingsFolder")?.trimmingCharacters(in: .whitespaces)
         let u = (custom?.isEmpty == false)
@@ -135,7 +135,7 @@ enum ProjectStore {
 
     static var support: URL {
         let u = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/VidRec", isDirectory: true)
+            .appendingPathComponent("Library/Application Support/AgentCut", isDirectory: true)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         return u
     }

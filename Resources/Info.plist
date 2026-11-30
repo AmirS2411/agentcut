@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key><string>com.amiros.vidrec</string>
-    <key>CFBundleName</key><string>VidRec</string>
-    <key>CFBundleDisplayName</key><string>VidRec</string>
-    <key>CFBundleExecutable</key><string>VidRec</string>
+    <key>CFBundleIdentifier</key><string>com.amiros.agentcut</string>
+    <key>CFBundleName</key><string>AgentCut</string>
+    <key>CFBundleDisplayName</key><string>AgentCut</string>
+    <key>CFBundleExecutable</key><string>AgentCut</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.1.0</string>
@@ -14,8 +14,8 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
-    <key>NSMicrophoneUsageDescription</key><string>VidRec records your narration when microphone capture is on.</string>
-    <key>NSCameraUsageDescription</key><string>VidRec records the screen of a connected iPhone or iPad.</string>
-    <key>NSScreenCaptureUsageDescription</key><string>VidRec records your screen to create videos and step-by-step guides.</string>
+    <key>NSMicrophoneUsageDescription</key><string>AgentCut records your narration when microphone capture is on.</string>
+    <key>NSCameraUsageDescription</key><string>AgentCut records the screen of a connected iPhone or iPad.</string>
+    <key>NSScreenCaptureUsageDescription</key><string>AgentCut records your screen to create videos and step-by-step guides.</string>
 </dict>
 </plist>

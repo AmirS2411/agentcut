@@ -1,10 +1,10 @@
 #!/bin/bash
-# Builds VidRec.app, installs it to ~/Applications and prints the MCP setup.
+# Builds AgentCut.app, installs it to ~/Applications and prints the MCP setup.
 # Requires macOS 15+ and Xcode or the Command Line Tools (xcode-select --install).
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="VidRec"
+APP_NAME="AgentCut"
 DEST="$HOME/Applications"
 ARCH="$(uname -m)"
 
@@ -16,9 +16,9 @@ echo "==> Assembling $APP_NAME.app"
 APP="build/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/VidRec" "$APP/Contents/MacOS/VidRec"
-if [ -f "$BIN/vidrec-mcp" ]; then MCP_BIN="$BIN/vidrec-mcp"; else MCP_BIN="$BIN/VidRecMCP"; fi
-cp "$MCP_BIN" "$APP/Contents/MacOS/vidrec-mcp"
+cp "$BIN/AgentCut" "$APP/Contents/MacOS/AgentCut"
+if [ -f "$BIN/agentcut-mcp" ]; then MCP_BIN="$BIN/agentcut-mcp"; else MCP_BIN="$BIN/AgentCutMCP"; fi
+cp "$MCP_BIN" "$APP/Contents/MacOS/agentcut-mcp"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
 if [ -f Resources/AppIcon.png ]; then
@@ -32,15 +32,15 @@ if [ -f Resources/AppIcon.png ]; then
 fi
 
 # Signing: a stable identity keeps macOS permissions across rebuilds.
-# Set VIDREC_SIGN_ID to a certificate name (see: security find-identity -v -p codesigning).
-SIGN_ID="${VIDREC_SIGN_ID:-}"
-if [ -z "$SIGN_ID" ] && security find-identity -p codesigning 2>/dev/null | grep -q "VidRec Local Signing"; then
-  SIGN_ID="VidRec Local Signing"   # created by create-signing-identity.command; keeps permissions across rebuilds
+# Set AGENTCUT_SIGN_ID to a certificate name (see: security find-identity -v -p codesigning).
+SIGN_ID="${AGENTCUT_SIGN_ID:-}"
+if [ -z "$SIGN_ID" ] && security find-identity -p codesigning 2>/dev/null | grep -q "AgentCut Local Signing"; then
+  SIGN_ID="AgentCut Local Signing"   # created by create-signing-identity.command; keeps permissions across rebuilds
 fi
 SIGN_ID="${SIGN_ID:--}"
 echo "==> Signing with identity: $SIGN_ID"
-codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/vidrec-mcp"
-codesign --force --sign "$SIGN_ID" --identifier com.amiros.vidrec "$APP"
+codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/agentcut-mcp"
+codesign --force --sign "$SIGN_ID" --identifier com.amiros.agentcut "$APP"
 
 echo "==> Installing to $DEST"
 mkdir -p "$DEST"
@@ -50,7 +50,7 @@ rm -rf "$DEST/$APP_NAME.app"
 cp -R "$APP" "$DEST/"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/$APP_NAME.app" || true
 
-MCP="$DEST/$APP_NAME.app/Contents/MacOS/vidrec-mcp"
+MCP="$DEST/$APP_NAME.app/Contents/MacOS/agentcut-mcp"
 cat <<EOF
 
 Done: $DEST/$APP_NAME.app
@@ -58,11 +58,11 @@ Done: $DEST/$APP_NAME.app
 Next:
   1. open "$DEST/$APP_NAME.app"
   2. Grant Screen Recording and Accessibility when asked (System Settings > Privacy & Security),
-     then quit and reopen VidRec once.
+     then quit and reopen AgentCut once.
   3. Connect Claude:
-       Claude Code:     claude mcp add vidrec -s user -- "$MCP"
+       Claude Code:     claude mcp add agentcut -s user -- "$MCP"
        Claude Desktop:  add to ~/Library/Application Support/Claude/claude_desktop_config.json
-                        "vidrec": { "command": "$MCP" }
+                        "agentcut": { "command": "$MCP" }
 
-Note: with ad-hoc signing (no VIDREC_SIGN_ID) macOS may ask for permissions again after each rebuild.
+Note: with ad-hoc signing (no AGENTCUT_SIGN_ID) macOS may ask for permissions again after each rebuild.
 EOF

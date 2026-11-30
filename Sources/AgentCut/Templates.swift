@@ -131,7 +131,7 @@ enum TemplateLibrary {
         return u
     }
 
-    /// Custom templates are JSON files in ~/Library/Application Support/VidRec/Templates.
+    /// Custom templates are JSON files in ~/Library/Application Support/AgentCut/Templates.
     /// They may set "base" to a built-in id and override only the fields they need.
     static func all() -> [Template] {
         var out = builtIn
