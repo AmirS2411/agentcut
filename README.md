@@ -11,6 +11,12 @@ People can use it the same way from the app window, the menu bar or two global s
 
 ![VidRec](docs/cover.png)
 
+**Demo video:** [docs/demo.mp4](docs/demo.mp4) (45 s). An agent researches a topic on Google Trends while VidRec turns the take into a finished video.
+
+What VidRec's own renderer produced from that take (auto-zoom shots, numbered step captions, click markers, camera focus):
+
+![VidRec render](docs/live-render.jpg)
+
 ## Why it is different
 
 | | Built-in recorders (macOS Screenshot, Windows Snipping Tool) | Paid recorders (CleanShot X and others) | VidRec |
