@@ -196,3 +196,7 @@ build.sh              build, sign and install
 ## Author
 
 Built by Amir Shneider with Claude.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
