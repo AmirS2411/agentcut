@@ -50,6 +50,8 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 
 - Base URL: http://127.0.0.1:7878 (loopback only)
 - Format: JSON, snake_case
+- OpenAPI: https://getagentcut.com/openapi.json
+- MCP server card: https://getagentcut.com/.well-known/mcp/server-card.json
 - Endpoints: GET /health, GET /status, GET /sources, GET /templates, GET /projects, GET /projects/{id}, POST /record/start, POST /record/stop, POST /step, POST /marker, POST /focus, POST /render, POST /guide, POST /permissions/request
 
 ## Authentication

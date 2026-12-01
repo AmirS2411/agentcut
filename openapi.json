@@ -1,0 +1,678 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "AgentCut local HTTP API",
+  "version": "0.1.1",
+  "summary": "Control the AgentCut screen recorder running on your own computer.",
+  "description": "The API is served by the AgentCut desktop app on 127.0.0.1 only. It is not a hosted service. The token is in ~/Library/Application Support/AgentCut/api-token (Mac) or %APPDATA%\\AgentCut\\api-token (Windows). For MCP clients, use the agentcut-mcp server instead. Docs: https://getagentcut.com/developers",
+  "license": {
+   "name": "MIT",
+   "identifier": "MIT"
+  },
+  "contact": {
+   "name": "AgentCut",
+   "url": "https://getagentcut.com/contact"
+  }
+ },
+ "externalDocs": {
+  "url": "https://getagentcut.com/developers"
+ },
+ "servers": [
+  {
+   "url": "http://127.0.0.1:{port}",
+   "description": "AgentCut app on this computer",
+   "variables": {
+    "port": {
+     "default": "7878"
+    }
+   }
+  }
+ ],
+ "security": [
+  {
+   "token": []
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "token": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-AgentCut-Token"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   }
+  }
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health check (no token)",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "description": "Returns app name and version.",
+    "security": [],
+    "operationId": "get_health"
+   }
+  },
+  "/status": {
+   "get": {
+    "summary": "App state, version and permissions",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "operationId": "get_status"
+   }
+  },
+  "/sources": {
+   "get": {
+    "summary": "List recordable sources",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "display",
+        "window",
+        "app",
+        "iphone"
+       ]
+      }
+     }
+    ],
+    "operationId": "get_sources"
+   }
+  },
+  "/templates": {
+   "get": {
+    "summary": "List built-in and custom templates, aspects and modes",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "operationId": "get_templates"
+   }
+  },
+  "/projects": {
+   "get": {
+    "summary": "List recorded takes",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "operationId": "get_projects"
+   }
+  },
+  "/projects/{id}": {
+   "get": {
+    "summary": "Get one take with render status",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "operationId": "get_projects_id"
+   }
+  },
+  "/record/start": {
+   "post": {
+    "summary": "Start recording",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "object",
+          "description": "What to record",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "display",
+             "window",
+             "app",
+             "region",
+             "iphone"
+            ]
+           },
+           "id": {
+            "type": "string",
+            "description": "Display id, window id or name, bundle id/process name, or device id"
+           },
+           "rect": {
+            "type": "array",
+            "description": "Region [x,y,w,h] in global points",
+            "items": {
+             "type": "number"
+            }
+           }
+          }
+         },
+         "template": {
+          "type": "string",
+          "description": "Template id, e.g. onboarding"
+         },
+         "mode": {
+          "type": "string",
+          "enum": [
+           "video",
+           "steps",
+           "both"
+          ]
+         },
+         "title": {
+          "type": "string"
+         },
+         "system_audio": {
+          "type": "boolean"
+         },
+         "microphone": {
+          "type": "boolean"
+         },
+         "auto_render": {
+          "type": "boolean"
+         },
+         "countdown": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_record_start"
+   }
+  },
+  "/record/stop": {
+   "post": {
+    "summary": "Stop recording; returns steps, screenshots and guide paths",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_record_stop"
+   }
+  },
+  "/step": {
+   "post": {
+    "summary": "Add a narrated step",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Imperative step title"
+         },
+         "detail": {
+          "type": "string"
+         },
+         "x": {
+          "type": "number",
+          "description": "0 to 1, left to right",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "y": {
+          "type": "number",
+          "description": "0 to 1, top to bottom",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_step"
+   }
+  },
+  "/marker": {
+   "post": {
+    "summary": "Add a timeline marker",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_marker"
+   }
+  },
+  "/focus": {
+   "post": {
+    "summary": "Hold the camera on a point",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "scale": {
+          "type": "number"
+         },
+         "duration": {
+          "type": "number",
+          "description": "Seconds"
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_focus"
+   }
+  },
+  "/render": {
+   "post": {
+    "summary": "Render or re-render a take",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "project_id": {
+          "type": "string"
+         },
+         "template": {
+          "type": "string"
+         },
+         "mockup": {
+          "type": "string",
+          "enum": [
+           "none",
+           "window",
+           "browser",
+           "laptop",
+           "iphone",
+           "ipad"
+          ]
+         },
+         "aspect": {
+          "type": "string",
+          "enum": [
+           "16:9",
+           "9:16",
+           "1:1",
+           "4:3",
+           "source"
+          ]
+         },
+         "wait": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_render"
+   }
+  },
+  "/guide": {
+   "post": {
+    "summary": "Export guide.md and guide.html",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "project_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_guide"
+   }
+  },
+  "/permissions/request": {
+   "post": {
+    "summary": "Trigger macOS permission prompts",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "operationId": "post_permissions_request"
+   }
+  }
+ }
+}

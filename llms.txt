@@ -29,6 +29,8 @@ Without MCP, use the local HTTP API at http://127.0.0.1:7878 with the `X-AgentCu
 ## Docs
 
 - [Developers](https://getagentcut.com/developers.md): quickstart, all MCP tools, HTTP API, command line, templates, output files
+- [OpenAPI spec](https://getagentcut.com/openapi.json): local HTTP API, OpenAPI 3.1
+- [MCP server card](https://getagentcut.com/.well-known/mcp/server-card.json): stdio server, tools and install commands
 - [Agent skill](https://github.com/AmirS2411/agentcut/blob/main/skills/agentcut/SKILL.md): ready-made workflow with a template-by-use-case table
 - [README](https://github.com/AmirS2411/agentcut/blob/main/README.md): full technical reference
 

@@ -156,6 +156,8 @@ claude mcp add agentcut -s user -- &quot;$env:LOCALAPPDATA\Programs\AgentCut\age
 <h2>Local HTTP API</h2>
 <ul>
 <li>Base URL: <code>http://127.0.0.1:7878</code> (localhost only; override the port with <code>AGENTCUT_PORT</code>)</li>
+<li>OpenAPI 3.1 spec: <a href="https://getagentcut.com/openapi.json">getagentcut.com/openapi.json</a></li>
+<li>MCP server card: <a href="https://getagentcut.com/.well-known/mcp/server-card.json">getagentcut.com/.well-known/mcp/server-card.json</a></li>
 <li>Authentication: header <code>X-AgentCut-Token</code>. The token is in <code>~/Library/Application Support/AgentCut/api-token</code> (Mac) or <code>%APPDATA%\AgentCut\api-token</code> (Windows). <code>/health</code> needs no token.</li>
 </ul>
 <pre><code>GET  /health

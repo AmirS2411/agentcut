@@ -106,14 +106,31 @@ export default {
 
     const res = await env.ASSETS.fetch(request);
 
-    // Real 404s, Markdown body for agents
+    // Real 404s: JSON for API-style requests, Markdown for agents
     if (res.status === 404) {
       const accept = request.headers.get("Accept") || "";
+      if (/application\/(json|problem\+json)/i.test(accept) && !/text\/html/i.test(accept) || url.pathname.startsWith("/api/") || url.pathname.startsWith("/v1/")) {
+        return new Response(JSON.stringify({
+          error: "not_found",
+          status: 404,
+          message: `No resource at ${url.pathname}. getagentcut.com hosts docs only; the AgentCut API runs locally at http://127.0.0.1:7878.`,
+          docs: "https://getagentcut.com/developers",
+          openapi: "https://getagentcut.com/openapi.json",
+          llms: "https://getagentcut.com/llms.txt",
+        }, null, 2), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8", "Vary": "Accept", "Access-Control-Allow-Origin": "*" } });
+      }
       if (wantsMarkdown(accept) || !/text\/html/i.test(accept)) {
         const md = await markdownResponse(env, request, "/404.md", 404, null);
         if (md) return md;
       }
       return withHeaders(res, { "Vary": "Accept" });
+    }
+
+    if (url.pathname === "/.well-known/api-catalog") {
+      return withHeaders(res, { "Content-Type": 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"', "Access-Control-Allow-Origin": "*" });
+    }
+    if (url.pathname.endsWith(".json")) {
+      return withHeaders(res, { "Content-Type": url.pathname === "/openapi.json" ? "application/openapi+json; charset=utf-8" : "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" });
     }
 
     // Plain-text and Markdown files
@@ -128,7 +145,7 @@ export default {
     if (mdPath) {
       return withHeaders(res, {
         "Vary": "Accept",
-        "Link": `<${mdPath}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"`,
+        "Link": `<${mdPath}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"`,
       });
     }
 

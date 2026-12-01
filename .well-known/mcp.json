@@ -1,0 +1,82 @@
+{
+ "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+ "name": "io.github.AmirS2411/agentcut",
+ "title": "AgentCut",
+ "version": "0.1.1",
+ "description": "Screen recorder for AI agents: record a desktop task, narrate steps, get a polished video and a step-by-step guide.",
+ "websiteUrl": "https://getagentcut.com/",
+ "documentation": "https://getagentcut.com/developers",
+ "repository": {
+  "url": "https://github.com/AmirS2411/agentcut",
+  "source": "github"
+ },
+ "transport": {
+  "type": "stdio"
+ },
+ "install": {
+  "macos": {
+   "command": "/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp",
+   "download": "https://github.com/AmirS2411/agentcut/releases/latest",
+   "claude_code": "claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp"
+  },
+  "windows": {
+   "command": "%LOCALAPPDATA%\\Programs\\AgentCut\\agentcut-mcp.exe",
+   "download": "https://github.com/AmirS2411/agentcut/releases?q=windows&expanded=true"
+  }
+ },
+ "authentication": "none (local stdio; the server reads the app's token itself)",
+ "tools": [
+  {
+   "name": "agentcut_status",
+   "description": "App state, version and permissions"
+  },
+  {
+   "name": "agentcut_list_sources",
+   "description": "Displays, windows, apps and devices"
+  },
+  {
+   "name": "agentcut_list_templates",
+   "description": "Built-in and custom templates"
+  },
+  {
+   "name": "agentcut_start_recording",
+   "description": "Start with a source, template, mode and title"
+  },
+  {
+   "name": "agentcut_add_step",
+   "description": "Narrate the next action; optional x/y to aim the camera"
+  },
+  {
+   "name": "agentcut_add_marker",
+   "description": "Drop a labelled marker"
+  },
+  {
+   "name": "agentcut_focus",
+   "description": "Hold the camera on a point"
+  },
+  {
+   "name": "agentcut_stop_recording",
+   "description": "Stop; returns steps, screenshots and guide paths"
+  },
+  {
+   "name": "agentcut_render",
+   "description": "Render or re-render with another template, mockup or aspect"
+  },
+  {
+   "name": "agentcut_export_guide",
+   "description": "Write guide.md and guide.html"
+  },
+  {
+   "name": "agentcut_list_projects",
+   "description": "List takes"
+  },
+  {
+   "name": "agentcut_get_project",
+   "description": "One take with render status"
+  },
+  {
+   "name": "agentcut_request_permissions",
+   "description": "Trigger macOS permission prompts"
+  }
+ ]
+}
