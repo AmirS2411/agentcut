@@ -6,7 +6,8 @@ description: Record the Mac screen, a window, an app or a USB iPhone with AgentC
 # AgentCut recording workflow
 
 AgentCut is a macOS app with an MCP server (`agentcut_*` tools). The app must be installed at
-`~/Applications/AgentCut.app`; the MCP bridge launches it if needed.
+`/Applications/AgentCut.app` (DMG) or `~/Applications/AgentCut.app` (built from source); the MCP
+bridge launches it if needed.
 
 ## Pick the template from the use case
 

@@ -41,7 +41,24 @@ What AgentCut's own renderer produced from that take (auto-zoom shots, numbered 
 
 ## Install
 
-Requirements: macOS 15 or later, Xcode or the Command Line Tools (`xcode-select --install`).
+Requirements: macOS 15 or later. Apple Silicon or Intel. Windows is not supported yet (see [docs/WINDOWS-PORT.md](docs/WINDOWS-PORT.md)).
+
+### Download (recommended)
+
+1. Download the latest **AgentCut-x.y.z.dmg** from [Releases](https://github.com/AmirS2411/agentcut/releases/latest).
+2. Open the DMG and drag **AgentCut** onto **Applications**.
+3. Open AgentCut from Applications. Builds are not notarized yet, so macOS blocks the first open. Go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once per version.
+4. Grant **Screen Recording** and **Accessibility** when asked, then quit and reopen AgentCut once.
+
+If Claude reports that `agentcut-mcp` cannot be opened, clear the download flag once:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/AgentCut.app
+```
+
+### Build from source
+
+Needs Xcode or the Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/AmirS2411/agentcut.git
@@ -54,18 +71,29 @@ Grant **Screen Recording** and **Accessibility** in System Settings > Privacy & 
 
 Optional: run `./create-signing-identity.command` once so every rebuild keeps the same signature and macOS stops asking for permissions again. `./dev-watch.command` rebuilds automatically on every source change.
 
+### Make a DMG
+
+```bash
+AGENTCUT_INSTALL=0 ./build.sh     # add AGENTCUT_ARCHS=universal for arm64 + x86_64
+./scripts/make-dmg.sh             # build/AgentCut-<version>.dmg + .sha256
+```
+
+Pushing a tag such as `v0.1.1` runs `.github/workflows/release.yml`, which builds a universal DMG on a macOS runner and publishes it as a GitHub Release. Pull requests that touch the build produce the DMG as a workflow artifact. Notarization hooks are in place (`AGENTCUT_SIGN_ID` with a Developer ID, `AGENTCUT_NOTARY_PROFILE`) and stay off until a Developer ID exists.
+
 ## Connect an agent
+
+The MCP bridge lives inside the app. Use `/Applications/AgentCut.app` if you installed the DMG, `~/Applications/AgentCut.app` if you built from source.
 
 **Claude Code**
 
 ```bash
-claude mcp add agentcut -s user -- ~/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
+claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
 ```
 
 **Claude Desktop** (`~/Library/Application Support/Claude/claude_desktop_config.json`)
 
 ```json
-{ "mcpServers": { "agentcut": { "command": "/Users/YOU/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp" } } }
+{ "mcpServers": { "agentcut": { "command": "/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp" } } }
 ```
 
 An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SKILL.md).

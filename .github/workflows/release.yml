@@ -1,0 +1,97 @@
+name: Build DMG
+
+# Tag push (v0.1.1): build a universal DMG and publish a GitHub Release.
+# Pull request touching the build: build the DMG and attach it as a workflow artifact (no release).
+# Manual run: same as a pull request build.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "Sources/**"
+      - "Resources/**"
+      - "Package.swift"
+      - "build.sh"
+      - "scripts/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dmg-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            BASE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+            VERSION="${BASE}-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building $VERSION"
+
+      - name: Build universal app
+        env:
+          AGENTCUT_ARCHS: universal
+          AGENTCUT_INSTALL: "0"
+          AGENTCUT_VERSION: ${{ steps.version.outputs.version }}
+          AGENTCUT_BUILD_NUMBER: ${{ github.run_number }}
+        run: ./build.sh
+
+      - name: Check binaries
+        run: |
+          lipo -info build/AgentCut.app/Contents/MacOS/AgentCut
+          lipo -info build/AgentCut.app/Contents/MacOS/agentcut-mcp
+          codesign -dv build/AgentCut.app 2>&1 | head -5
+
+      - name: Make DMG
+        run: ./scripts/make-dmg.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentCut-${{ steps.version.outputs.version }}
+          path: |
+            build/AgentCut-*.dmg
+            build/AgentCut-*.dmg.sha256
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > build/notes.md <<EOF
+          ## Install
+
+          1. Download **AgentCut-${VERSION}.dmg**, open it and drag **AgentCut** to **Applications**.
+          2. Open AgentCut from Applications. This build is not notarized yet, so macOS blocks the first open:
+             go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then confirm.
+          3. Grant **Screen Recording** and **Accessibility** when asked, then quit and reopen AgentCut once.
+          4. Connect Claude Code:
+             \`claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp\`
+
+          Requires macOS 15 or later. Universal build (Apple Silicon and Intel).
+          After updating to a new version, macOS asks for Screen Recording again.
+          EOF
+          gh release create "$GITHUB_REF_NAME" \
+            build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 \
+            --title "AgentCut $VERSION" \
+            --notes-file build/notes.md
