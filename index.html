@@ -158,16 +158,16 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;height:7
 /* compare */
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .col{border-radius:var(--r);padding:40px}
-.col.old{background:#F7F8FA}
+.col.old{background:#F1F3F7;border:1px solid #E2E6EE;color:#1B2233}
 .col.new{background:linear-gradient(160deg,var(--blue),#4F8BFF);color:#fff;box-shadow:0 30px 60px -30px rgba(10,108,255,.7)}
-.col h3{font-size:15px;font-weight:600;opacity:.7;margin-bottom:22px}
+.col h3{font-size:15px;font-weight:600;opacity:.75;margin-bottom:10px}
 .col ol{list-style:none;display:grid;gap:14px}
 .col li{display:flex;gap:14px;align-items:center;font-size:18px;font-weight:500}
 .col li i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
-.old li{color:#7C8499}.old li i{background:#E8EBF1}
-.old li s{text-decoration-color:#C6CBD6}
+.old li{color:#3E4659}.old li i{background:#E2E6EE;color:#3E4659}
+.old .time{color:#4A5266}
 .new li i{background:rgba(255,255,255,.2)}
-.time{margin-top:30px;font-size:44px;font-weight:700;letter-spacing:-.03em}
+.time{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid rgba(27,34,51,.1)}.new .time{border-bottom-color:rgba(255,255,255,.25)}
 .time small{display:block;font-size:14px;font-weight:500;opacity:.7;letter-spacing:0}
 
 /* final */
@@ -199,6 +199,18 @@ footer nav{position:static;display:flex;gap:24px}
   .guide{padding:12px;gap:8px}
   .gs{padding:7px}.gs .shot{height:34px}.gs p{font-size:10px;gap:5px;margin-top:6px}.gs .n{width:16px;height:16px;font-size:9px}
   .gs:nth-child(n+3){display:none}.guide{grid-template-columns:1fr 1fr}
+  /* mobile-first trim */
+  section{padding:56px 0}.head{margin-bottom:28px}
+  .hero{padding-top:96px}.hero .ic{display:none}
+  .hero .cta{flex-wrap:nowrap;margin-top:24px}.hero .cta .btn{flex:1;justify-content:center;padding-left:12px;padding-right:12px}
+  .duo{gap:16px}.out{padding:10px 10px 20px}.out h3{margin-top:14px}
+  #how{display:none}
+  .bento{grid-template-columns:1fr;gap:10px}.bento .tile{grid-column:auto;padding:18px 20px}
+  .bento .v{display:none}.tile p{margin-top:4px}
+  .bento .tile:nth-child(4),.bento .tile:nth-child(7),.bento .tile:nth-child(8){display:none}
+  .vs{grid-template-columns:1fr 1fr;gap:10px}.col{padding:18px 16px}.col ol{display:none}
+  .time{font-size:30px;padding-bottom:0;margin-bottom:0;border-bottom:0}.time small{font-size:12px;margin-top:6px}
+  .final{padding:48px 20px}.final .cmd,.final .note{display:none}
 }
 </style>
 </head>
@@ -303,11 +315,11 @@ footer nav{position:static;display:flex;gap:24px}
     <div class="head rv"><h2>Skip the <span>editing.</span></h2></div>
     <div class="vs">
       <div class="col old rv"><h3>Other recorders</h3>
-        <ol><li><i>1</i><s>Record it yourself</s></li><li><i>2</i><s>Add zooms by hand</s></li><li><i>3</i><s>Type every caption</s></li><li><i>4</i><s>Write the docs</s></li><li><i>5</i><s>Re-record for vertical</s></li></ol>
-        <div class="time" style="color:#9AA2B5">Hours<small>per video</small></div></div>
+        <div class="time">Hours<small>per video</small></div>
+        <ol><li><i>1</i>Record it yourself</li><li><i>2</i>Add zooms by hand</li><li><i>3</i>Type every caption</li><li><i>4</i>Write the docs</li><li><i>5</i>Re-record for vertical</li></ol></div>
       <div class="col new rv"><h3>AgentCut</h3>
-        <ol><li><i>1</i>Ask your agent</li><li><i>2</i>Get the video</li><li><i>3</i>Get the guide</li></ol>
-        <div class="time">One take<small>every format, re-rendered</small></div></div>
+        <div class="time">One take<small>every format, re-rendered</small></div>
+        <ol><li><i>1</i>Ask your agent</li><li><i>2</i>Get the video</li><li><i>3</i>Get the guide</li></ol></div>
     </div>
   </div>
 </section>
