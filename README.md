@@ -4,6 +4,8 @@
 
 **A native macOS screen recorder built for AI agents.**
 
+[![AgentCut MCP server](https://glama.ai/mcp/servers/AmirS2411/agentcut/badges/score.svg)](https://glama.ai/mcp/servers/AmirS2411/agentcut)
+
 Most screen recorders assume a person is at the mouse: you press record, do the task, then spend time editing zooms, captions and highlights by hand. AgentCut flips that. An AI agent (Claude, or anything that speaks MCP or HTTP) starts the recording, narrates each step while it works, tells the camera where to focus, and gets back two finished outputs from one run:
 
 1. **A polished video**: auto-zoom on every action, click ripples, numbered step captions, keystroke pills, an intro card, a device mockup and a branded background.
