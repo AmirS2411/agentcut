@@ -1,0 +1,50 @@
+# AgentCut
+
+> AgentCut is a free, open-source (MIT) screen recorder for macOS 15+ and Windows 10+ that AI agents control over MCP or a local HTTP API. From one take it produces a polished MP4 (auto-zoom, click ripples, step captions, device frame) and a step-by-step guide (annotated screenshots as Markdown and HTML). Everything runs and stays on the user's computer.
+
+## When to use AgentCut
+
+Use AgentCut when a user asks you, the agent, to:
+
+- Record a demo, walkthrough, onboarding, training, troubleshooting or feature video of software you are operating on their desktop or in their browser.
+- Document a process as step-by-step instructions with screenshots (SOP, help-center article, how-to guide, internal runbook).
+- Capture a bug repro video for engineers, with every click labelled.
+- Make the same recording in several formats (16:9 for web, 9:16 for Reels/TikTok/Shorts, 1:1 for LinkedIn) without recording again.
+- Show a person what you did during a computer-use or browser-automation task, as proof of work.
+
+Do not use AgentCut for: editing an existing video file, recording on Linux, cloud or headless servers with no desktop, recording a phone other than a USB-connected iPhone/iPad on a Mac, or live streaming.
+
+## How an agent calls it
+
+1. Check that the `agentcut_*` MCP tools are available. If not, ask the user to install AgentCut (links below) and run: `claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp` (Mac) or `claude mcp add agentcut -s user -- "$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe"` (Windows).
+2. `agentcut_status`; on Mac, if permissions are missing, call `agentcut_request_permissions` and ask the user to approve.
+3. `agentcut_list_sources`, then pick the narrowest source (a browser window rather than the whole display).
+4. `agentcut_start_recording` with `template` (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial), `mode` (`both` for video and guide) and a short human `title`.
+5. Before each meaningful action, call `agentcut_add_step` with an imperative title ("Click Create account") and, when you know where it is, `x`/`y` from 0 to 1. Pause about one second between actions.
+6. `agentcut_stop_recording`, then `agentcut_render` (or poll `agentcut_get_project`) until the render is done. Re-render with another `template`, `mockup` or `aspect` for more formats.
+7. Report the MP4 path and the guide paths to the user.
+
+Without MCP, use the local HTTP API at http://127.0.0.1:7878 with the `X-AgentCut-Token` header (details in the developer docs).
+
+## Docs
+
+- [Developers](https://getagentcut.com/developers.md): quickstart, all MCP tools, HTTP API, command line, templates, output files
+- [Agent skill](https://github.com/AmirS2411/agentcut/blob/main/skills/agentcut/SKILL.md): ready-made workflow with a template-by-use-case table
+- [README](https://github.com/AmirS2411/agentcut/blob/main/README.md): full technical reference
+
+## Product
+
+- [Home](https://getagentcut.com/index.md): what AgentCut does, features, pricing
+- [Download for Mac](https://github.com/AmirS2411/agentcut/releases/latest): DMG, macOS 15+, Apple Silicon and Intel
+- [Download for Windows](https://github.com/AmirS2411/agentcut/releases?q=windows&expanded=true): installer and portable zip, Windows 10 2004+ x64 (preview)
+
+## Company
+
+- [About](https://getagentcut.com/about.md): who builds AgentCut and how the project is run
+- [Contact](https://getagentcut.com/contact.md): bugs, questions, security reports
+- [Privacy](https://getagentcut.com/privacy.md): no telemetry, recordings stay local
+
+## Optional
+
+- [Full text for LLMs](https://getagentcut.com/llms-full.txt): every page above in one file
+- [Source code](https://github.com/AmirS2411/agentcut)

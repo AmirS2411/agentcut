@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentCut for developers and AI agents</title>
+<meta name="description" content="Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.">
+<link rel="canonical" href="https://getagentcut.com/developers">
+<link rel="alternate" type="text/markdown" href="/developers.md">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentCut">
+<meta property="og:title" content="AgentCut for developers and AI agents">
+<meta property="og:description" content="Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.">
+<meta property="og:url" content="https://getagentcut.com/developers">
+<meta property="og:image" content="https://getagentcut.com/assets/og-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "name": "AgentCut for developers and AI agents", "url": "https://getagentcut.com/developers", "description": "Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.", "isPartOf": {"@type": "WebSite", "name": "AgentCut", "url": "https://getagentcut.com/"}, "about": {"@type": "SoftwareApplication", "name": "AgentCut", "url": "https://getagentcut.com/"}, "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AgentCut", "item": "https://getagentcut.com/"}, {"@type": "ListItem", "position": 2, "name": "AgentCut for developers and AI agents", "item": "https://getagentcut.com/developers"}]}}
+</script>
+<style>:root{--blue:#0A6CFF;--blue-l:#E9F2FF;--ink:#0D1530;--muted:#66708A;--line:#E8EDF6;--soft:#F6F9FF;--red:#FF4545;--gold:#FFB020;--r:24px;--sh:0 30px 80px -30px rgba(13,21,48,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.logo img{width:36px}
+.nl{display:flex;gap:28px;font-size:15px;color:var(--muted);align-items:center}
+.nl a:hover,.nl a[aria-current]{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;font-weight:600;padding:10px 18px;border-radius:11px;font-size:14px}
+main.doc{max-width:780px;margin:0 auto;padding:64px 24px 40px}
+.doc h1{font-size:clamp(34px,4.4vw,48px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin-bottom:22px}
+.doc h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:44px 0 14px}
+.doc h3{font-size:19px;font-weight:600;margin:28px 0 10px}
+.doc p,.doc li{font-size:16.5px;color:#2B3450}
+.doc p{margin:0 0 16px}
+.doc ul,.doc ol{margin:0 0 18px 22px}
+.doc li{margin:6px 0}
+.doc a{color:var(--blue)}
+.doc a:hover{text-decoration:underline}
+.doc code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.doc pre{background:#0D1530;color:#E8EDF6;border-radius:14px;padding:18px 20px;overflow-x:auto;margin:0 0 20px}
+.doc pre code{background:none;border:0;padding:0;color:inherit;font-size:13px;line-height:1.6}
+.doc table{width:100%;border-collapse:collapse;margin:0 0 22px;font-size:15px}
+.doc th,.doc td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc th{font-weight:600;background:var(--soft)}
+.doc .meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+@media(max-width:760px){.nl a.hide,.nl a[href="/developers"]{display:none}.nl{gap:16px}.logo{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a href="/" class="logo"><img src="/assets/icon.png" alt="" width="36" height="36">AgentCut</a>
+<nav class="nl" aria-label="Main"><a href="/developers" aria-current="page">Developers</a><a href="/about" class="hide">About</a><a href="https://github.com/AmirS2411/agentcut" class="hide">GitHub</a><a class="btn" href="/#download">Download</a></nav>
+</div></header>
+<main class="doc">
+<h1>AgentCut for developers and AI agents</h1>
+<p>AgentCut has two programmatic interfaces, and both run on your own computer:</p>
+<ol>
+<li><strong>MCP server</strong> (<code>agentcut-mcp</code>): a stdio Model Context Protocol server with 13 <code>agentcut_*</code> tools. Use it from Claude Code, Claude Desktop or any MCP client.</li>
+<li><strong>Local HTTP API</strong>: <code>http://127.0.0.1:7878</code>, JSON in snake_case, token-protected. Use it from scripts, CI jobs or agents without MCP.</li>
+</ol>
+<p>There is no hosted cloud API, no API key to request and no rate limit: the API is the app running on your machine. Source: <a href="https://github.com/AmirS2411/agentcut">github.com/AmirS2411/agentcut</a></p>
+<h2>Quickstart</h2>
+<ol>
+<li>Install AgentCut: macOS 15+ from <a href="https://github.com/AmirS2411/agentcut/releases/latest">github.com/AmirS2411/agentcut/releases/latest</a>, Windows 10+ from <a href="https://github.com/AmirS2411/agentcut/releases?q=windows&amp;expanded=true">github.com/AmirS2411/agentcut/releases?q=windows&amp;expanded=true</a></li>
+<li>Open it once. On Mac, grant Screen Recording and Accessibility, then reopen the app.</li>
+<li>Register the MCP server:</li>
+</ol>
+<pre><code class="language-bash"># Claude Code, macOS
+claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
+</code></pre>
+<pre><code class="language-powershell"># Claude Code, Windows
+claude mcp add agentcut -s user -- &quot;$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe&quot;
+</code></pre>
+<pre><code class="language-json">{ &quot;mcpServers&quot;: { &quot;agentcut&quot;: { &quot;command&quot;: &quot;/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp&quot; } } }
+</code></pre>
+<p>The JSON block goes in Claude Desktop's <code>claude_desktop_config.json</code>. The MCP server launches the app if it is not running.</p>
+<p>Then ask your agent: "Record a walkthrough of creating a new project in our app, with a guide."</p>
+<h2>MCP tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agentcut_status</code></td>
+<td>App state, version and permissions</td>
+</tr>
+<tr>
+<td><code>agentcut_list_sources</code></td>
+<td>Displays, windows, apps and devices you can record</td>
+</tr>
+<tr>
+<td><code>agentcut_list_templates</code></td>
+<td>Built-in and custom templates</td>
+</tr>
+<tr>
+<td><code>agentcut_start_recording</code></td>
+<td>Start with a source, template, mode (<code>video</code>, <code>steps</code>, <code>both</code>) and title</td>
+</tr>
+<tr>
+<td><code>agentcut_add_step</code></td>
+<td>Narrate the next action; optional <code>x</code>/<code>y</code> (0 to 1) to aim the camera</td>
+</tr>
+<tr>
+<td><code>agentcut_add_marker</code></td>
+<td>Drop a labelled marker on the timeline</td>
+</tr>
+<tr>
+<td><code>agentcut_focus</code></td>
+<td>Hold the camera on a point for a few seconds</td>
+</tr>
+<tr>
+<td><code>agentcut_stop_recording</code></td>
+<td>Stop; returns steps, screenshots and guide paths, and starts the render</td>
+</tr>
+<tr>
+<td><code>agentcut_render</code></td>
+<td>Render or re-render with another template, mockup or aspect ratio</td>
+</tr>
+<tr>
+<td><code>agentcut_export_guide</code></td>
+<td>Write <code>guide.md</code> and <code>guide.html</code></td>
+</tr>
+<tr>
+<td><code>agentcut_list_projects</code></td>
+<td>List takes</td>
+</tr>
+<tr>
+<td><code>agentcut_get_project</code></td>
+<td>One take with its render status</td>
+</tr>
+<tr>
+<td><code>agentcut_request_permissions</code></td>
+<td>Trigger the macOS permission prompts</td>
+</tr>
+</tbody>
+</table>
+<p>Typical flow: <code>agentcut_status</code> → <code>agentcut_list_sources</code> → <code>agentcut_start_recording</code> → (call <code>agentcut_add_step</code> before each action, pause about 1 second between actions) → <code>agentcut_stop_recording</code> → <code>agentcut_render</code> or poll <code>agentcut_get_project</code> until the render is <code>done</code>.</p>
+<p>Coordinates are normalized 0 to 1, top-left origin, relative to the recorded area. Browser automation over the Chrome DevTools Protocol does not move the real cursor, so agents driving a browser should pass <code>x</code>/<code>y</code> with each step.</p>
+<h2>Local HTTP API</h2>
+<ul>
+<li>Base URL: <code>http://127.0.0.1:7878</code> (localhost only; override the port with <code>AGENTCUT_PORT</code>)</li>
+<li>Authentication: header <code>X-AgentCut-Token</code>. The token is in <code>~/Library/Application Support/AgentCut/api-token</code> (Mac) or <code>%APPDATA%\AgentCut\api-token</code> (Windows). <code>/health</code> needs no token.</li>
+</ul>
+<pre><code>GET  /health
+GET  /status
+GET  /sources?kind=window
+GET  /templates
+GET  /projects
+GET  /projects/&lt;id&gt;
+POST /record/start  {source:{kind,id,rect}, template, mode, title, system_audio, microphone, auto_render, countdown}
+POST /record/stop
+POST /step          {title, detail, x, y}
+POST /marker        {label}
+POST /focus         {x, y, scale, duration}
+POST /render        {project_id, template, mockup, aspect, wait}
+POST /guide         {project_id}
+POST /permissions/request
+</code></pre>
+<p>Example (macOS):</p>
+<pre><code class="language-bash">TOKEN=$(cat ~/Library/Application\ Support/AgentCut/api-token)
+curl -s -X POST 127.0.0.1:7878/record/start -H &quot;X-AgentCut-Token: $TOKEN&quot; \
+  -d '{&quot;source&quot;:{&quot;kind&quot;:&quot;window&quot;,&quot;id&quot;:&quot;Google Chrome&quot;},&quot;template&quot;:&quot;onboarding&quot;,&quot;mode&quot;:&quot;both&quot;,&quot;title&quot;:&quot;Create a project&quot;}'
+curl -s -X POST 127.0.0.1:7878/step -H &quot;X-AgentCut-Token: $TOKEN&quot; -d '{&quot;title&quot;:&quot;Click New project&quot;,&quot;x&quot;:0.82,&quot;y&quot;:0.12}'
+curl -s -X POST 127.0.0.1:7878/record/stop -H &quot;X-AgentCut-Token: $TOKEN&quot;
+</code></pre>
+<h2>Command line</h2>
+<ul>
+<li><code>agentcut-mcp</code> ships inside the app (<code>/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp</code> on Mac, <code>agentcut-mcp.exe</code> in the install folder on Windows). It is the stdio MCP server and the supported way to script AgentCut from a terminal-based agent.</li>
+<li>Plain shell scripts can call the HTTP API with <code>curl</code> as shown above.</li>
+<li>Build from source on Mac: <code>git clone https://github.com/AmirS2411/agentcut.git &amp;&amp; cd agentcut &amp;&amp; ./build.sh</code></li>
+</ul>
+<h2>Templates</h2>
+<p>Built-in: <code>onboarding</code> (default), <code>training</code>, <code>troubleshooting</code>, <code>feature-demo</code>, <code>laptop-showcase</code>, <code>bug-report</code>, <code>mobile-app</code> (9:16 iPhone), <code>mobile-showcase</code> (16:9 iPhone), <code>social-vertical</code> (9:16), <code>square-tutorial</code> (1:1).</p>
+<p>Custom templates are JSON files in <code>~/Library/Application Support/AgentCut/Templates/</code> (Mac) or <code>%APPDATA%\AgentCut\Templates\</code> (Windows). Start from a built-in with <code>base</code> and override any field:</p>
+<pre><code class="language-json">{ &quot;base&quot;: &quot;training&quot;, &quot;id&quot;: &quot;acme-training&quot;, &quot;name&quot;: &quot;Acme Training&quot;, &quot;accent&quot;: &quot;#0A6CFF&quot;, &quot;mockup&quot;: &quot;browser&quot; }
+</code></pre>
+<p>Fields: <code>aspect</code> (16:9, 9:16, 1:1, 4:3, source), <code>mockup</code> (none, window, browser, laptop, iphone, ipad), <code>background</code>, <code>backgroundAngle</code>, <code>padding</code>, <code>cornerRadius</code>, <code>shadow</code>, <code>fill</code>, <code>autoZoom</code>, <code>zoomScale</code>, <code>followCursor</code>, <code>clickEffects</code>, <code>captions</code>, <code>stepNumbers</code>, <code>keystrokeOverlay</code>, <code>introCard</code>, <code>accent</code>, <code>exportGuide</code>, <code>fps</code>.</p>
+<h2>Output files</h2>
+<p>Each take is a folder in <code>~/Movies/AgentCut/&lt;project-id&gt;/</code> (Mac) or <code>%USERPROFILE%\Videos\AgentCut\&lt;project-id&gt;\</code> (Windows): <code>raw.mov</code> (<code>raw.mp4</code> on Windows), <code>meta.json</code>, <code>events.json</code>, <code>steps.json</code>, <code>steps/step-NN.png</code>, <code>guide.md</code>, <code>guide.html</code>, <code>renders/*.mp4</code>.</p>
+<h2>Agent skill</h2>
+<p>A ready-made agent skill with the workflow and a template-by-use-case table: <a href="https://github.com/AmirS2411/agentcut/blob/main/skills/agentcut/SKILL.md">github.com/AmirS2411/agentcut/blob/main/skills/agentcut/SKILL.md</a></p>
+<h2>Known limits (v0.1)</h2>
+<ul>
+<li>Touches on a physical iPhone are not tracked; the iOS Simulator is.</li>
+<li>Region selection is API-only.</li>
+<li>On Windows, window and app sources record that window's area of the screen, so keep it on top. iPhone capture is Mac only.</li>
+</ul>
+</main>
+<footer><div class="wrap">
+<a href="/" class="logo" style="font-size:16px"><img src="/assets/icon.png" alt="" style="width:26px">AgentCut</a>
+<nav aria-label="Footer"><a href="/developers">Developers</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/AmirS2411/agentcut">GitHub</a></nav>
+<span>Built by Amir Shneider</span>
+</div></footer>
+</body>
+</html>
