@@ -57,7 +57,7 @@ public sealed class FfmpegCapture : ICapture
     {
         Directory.CreateDirectory(_dir);
         File.Delete(VideoPath);
-        var args = new List<string> { "-loglevel", "info", "-thread_queue_size", "1024", "-use_wallclock_as_timestamps", "1" };
+        var args = new List<string> { "-loglevel", "info", "-use_wallclock_as_timestamps", "1" };
         args.AddRange(_inputArgs);
         args.AddRange(["-map", "0:v:0", "-fps_mode", "passthrough"]);
         args.AddRange(Media.H264Args(PixelWidth, PixelHeight, _fps, realtime: true));
