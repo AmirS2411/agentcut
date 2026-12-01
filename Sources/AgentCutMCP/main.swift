@@ -153,7 +153,7 @@ For browser tasks record the browser window, not the whole display. Keep steps s
 
 func callTool(_ name: String, _ a: [String: Any]) -> (Any, Bool) {
     guard ensureApp() else {
-        return (["error": "AgentCut app is not running and could not be launched. Install it in ~/Applications and open it once."], true)
+        return (["error": "AgentCut app is not running and could not be launched. Install it in /Applications (DMG) or ~/Applications (build.sh) and open it once."], true)
     }
     func done(_ r: (Int, Any?)) -> (Any, Bool) {
         (r.1 ?? ["error": "no response"], r.0 < 200 || r.0 >= 300)

@@ -1,16 +1,29 @@
 #!/bin/bash
 # Builds AgentCut.app, installs it to ~/Applications and prints the MCP setup.
 # Requires macOS 15+ and Xcode or the Command Line Tools (xcode-select --install).
+#
+# Environment:
+#   AGENTCUT_ARCHS=universal   build arm64 + x86_64 (needs full Xcode). Default: this Mac's arch.
+#   AGENTCUT_INSTALL=0         only assemble build/AgentCut.app, do not install or quit the running app.
+#   AGENTCUT_VERSION=0.1.1     stamp this version into the bundle (CFBundleShortVersionString).
+#   AGENTCUT_SIGN_ID=<name>    codesign identity (see below).
 set -euo pipefail
 cd "$(dirname "$0")"
 
 APP_NAME="AgentCut"
 DEST="$HOME/Applications"
-ARCH="$(uname -m)"
+INSTALL="${AGENTCUT_INSTALL:-1}"
 
-echo "==> Building ($ARCH, release)"
-swift build -c release --arch "$ARCH"
-BIN="$(swift build -c release --arch "$ARCH" --show-bin-path)"
+ARCH_FLAGS=()
+case "${AGENTCUT_ARCHS:-}" in
+  ""|native) ARCH_FLAGS=(--arch "$(uname -m)") ;;
+  universal) ARCH_FLAGS=(--arch arm64 --arch x86_64) ;;
+  *)         for a in ${AGENTCUT_ARCHS}; do ARCH_FLAGS+=(--arch "$a"); done ;;
+esac
+
+echo "==> Building (${ARCH_FLAGS[*]}, release)"
+swift build -c release "${ARCH_FLAGS[@]}"
+BIN="$(swift build -c release "${ARCH_FLAGS[@]}" --show-bin-path)"
 
 echo "==> Assembling $APP_NAME.app"
 APP="build/$APP_NAME.app"
@@ -20,6 +33,10 @@ cp "$BIN/AgentCut" "$APP/Contents/MacOS/AgentCut"
 if [ -f "$BIN/agentcut-mcp" ]; then MCP_BIN="$BIN/agentcut-mcp"; else MCP_BIN="$BIN/AgentCutMCP"; fi
 cp "$MCP_BIN" "$APP/Contents/MacOS/agentcut-mcp"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+if [ -n "${AGENTCUT_VERSION:-}" ]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $AGENTCUT_VERSION" "$APP/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${AGENTCUT_BUILD_NUMBER:-$AGENTCUT_VERSION}" "$APP/Contents/Info.plist"
+fi
 
 if [ -f Resources/AppIcon.png ]; then
   ICONSET="build/AppIcon.iconset"
@@ -41,6 +58,12 @@ SIGN_ID="${SIGN_ID:--}"
 echo "==> Signing with identity: $SIGN_ID"
 codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/agentcut-mcp"
 codesign --force --sign "$SIGN_ID" --identifier com.amiros.agentcut "$APP"
+codesign --verify --deep --strict "$APP"
+
+if [ "$INSTALL" = "0" ]; then
+  echo "==> Built $APP (not installed)"
+  exit 0
+fi
 
 echo "==> Installing to $DEST"
 mkdir -p "$DEST"
