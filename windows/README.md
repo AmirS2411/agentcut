@@ -64,7 +64,7 @@ Environment overrides: `AGENTCUT_PORT`, `AGENTCUT_RECORDINGS`, `AGENTCUT_SUPPORT
 
 `.github/workflows/windows.yml` runs on pull requests and pushes that touch `windows/`: it publishes the app, bundles ffmpeg (BtbN GPL build), runs `scripts/smoke-test.ps1` on the runner's real desktop (display and window recordings driven by synthetic mouse and keyboard input, hooks, UI Automation, render, MCP bridge), then builds the installer and zip as artifacts.
 
-Release: bump `Directory.Build.props` (and the version in `src/AgentCut.Mcp/Program.cs`), then Actions > Windows build > Run workflow on `main` with `release_tag` = `windows-vX.Y.Z`. It publishes a prerelease with `AgentCut-Setup-X.Y.Z.exe`, `AgentCut-X.Y.Z-win-x64.zip` and `.sha256` files.
+Release: bump `Directory.Build.props` (and the version in `src/AgentCut.Mcp/Program.cs`) and merge to `main`. The push builds, smoke-tests and publishes `windows-vX.Y.Z` automatically when that release does not exist yet. A manual run with `release_tag` = `windows-vX.Y.Z` does the same (re-running replaces the assets). It publishes a prerelease with `AgentCut-Setup-X.Y.Z.exe`, `AgentCut-X.Y.Z-win-x64.zip` and `.sha256` files.
 
 Not code-signed yet: SmartScreen warns on first run (More info > Run anyway). Signing needs an OV/EV certificate or Azure Trusted Signing; add it as a step before the installer build.
 

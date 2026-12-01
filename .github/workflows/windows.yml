@@ -2,7 +2,8 @@ name: Windows build
 
 # Pull request or push to main touching windows/: build, run the end-to-end smoke test on a real
 # Windows runner, and attach the installer + zip as workflow artifacts.
-# Manual run with release_tag (windows-v0.1.1): same, then publish a GitHub Release (prerelease)
+# Push to main whose Directory.Build.props version has no windows-v<version> release yet, or a manual
+# run with release_tag (windows-v0.1.1): same, then publish a GitHub Release (prerelease)
 # with AgentCut-Setup-<version>.exe, AgentCut-<version>-win-x64.zip and their .sha256 files.
 on:
   push:
@@ -47,8 +48,15 @@ jobs:
         id: version
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $base = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          # A push to main with a new version in Directory.Build.props publishes windows-v<version>.
+          if (-not $env:RELEASE_TAG -and $env:GITHUB_EVENT_NAME -eq "push" -and $env:GITHUB_REF -eq "refs/heads/main") {
+            gh release view "windows-v$base" -R $env:GITHUB_REPOSITORY *> $null
+            if ($LASTEXITCODE -ne 0) { $env:RELEASE_TAG = "windows-v$base" }
+            $global:LASTEXITCODE = 0
+          }
           if ($env:RELEASE_TAG) {
             if ($env:RELEASE_TAG -notmatch '^windows-v(\d+\.\d+\.\d+)$') { throw "release_tag must look like windows-v1.2.3" }
             $version = $Matches[1]
