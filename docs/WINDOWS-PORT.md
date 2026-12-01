@@ -1,6 +1,6 @@
 # AgentCut for Windows: port plan
 
-Status: planned, not started. The macOS app ships first as a DMG. This document scopes a Windows version with its own installer.
+Status: v0.1.1 preview shipped (2026-12-01). Code in [`windows/`](../windows/README.md). This document was the original plan; the shipped design is described in `windows/README.md`.
 
 ## Why it is a port, not an installer
 

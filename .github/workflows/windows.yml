@@ -1,0 +1,160 @@
+name: Windows build
+
+# Pull request or push to main touching windows/: build, run the end-to-end smoke test on a real
+# Windows runner, and attach the installer + zip as workflow artifacts.
+# Manual run with release_tag (windows-v0.1.1): same, then publish a GitHub Release (prerelease)
+# with AgentCut-Setup-<version>.exe, AgentCut-<version>-win-x64.zip and their .sha256 files.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a release with this tag (e.g. windows-v0.1.1). Leave empty for a test build."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Version
+        id: version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $base = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:RELEASE_TAG) {
+            if ($env:RELEASE_TAG -notmatch '^windows-v(\d+\.\d+\.\d+)$') { throw "release_tag must look like windows-v1.2.3" }
+            $version = $Matches[1]
+            if ($version -ne $base) { throw "release_tag $version does not match Directory.Build.props $base" }
+            "tag=$env:RELEASE_TAG" >> $env:GITHUB_OUTPUT
+          } else {
+            $version = "$base-dev.$env:GITHUB_RUN_NUMBER"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "base=$base" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Fetch ffmpeg (BtbN GPL build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = gh api repos/BtbN/FFmpeg-Builds/releases/tags/latest --jq '.assets[].name'
+          $name = $assets | Where-Object { $_ -match '^ffmpeg-n7\.\d+-latest-win64-gpl-7\.\d+\.zip$' } | Select-Object -First 1
+          if (-not $name) { $name = $assets | Where-Object { $_ -match 'win64-gpl\.zip$' } | Select-Object -First 1 }
+          Write-Host "Using $name"
+          gh release download latest -R BtbN/FFmpeg-Builds -p $name -D ffmpeg-dl
+          Expand-Archive "ffmpeg-dl/$name" -DestinationPath ffmpeg-dl
+          $bin = Get-ChildItem ffmpeg-dl -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          $lic = Get-ChildItem ffmpeg-dl -Recurse -Filter LICENSE.txt | Select-Object -First 1
+          New-Item -ItemType Directory -Force ffmpeg-bin | Out-Null
+          Copy-Item $bin.FullName ffmpeg-bin/ffmpeg.exe
+          if ($lic) { Copy-Item $lic.FullName ffmpeg-bin/ffmpeg-LICENSE.txt }
+          & ffmpeg-bin/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+          "$name" | Set-Content ffmpeg-bin/ffmpeg-SOURCE.txt
+          "Built by https://github.com/BtbN/FFmpeg-Builds (GPL). Source: https://ffmpeg.org/download.html" | Add-Content ffmpeg-bin/ffmpeg-SOURCE.txt
+
+      - name: Publish
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $common = @("-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:Version=${{ steps.version.outputs.base }}", "-p:InformationalVersion=$v", "-o", "dist/AgentCut")
+          dotnet publish src/AgentCut.App/AgentCut.App.csproj @common
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet publish src/AgentCut.Mcp/AgentCut.Mcp.csproj @common
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item ffmpeg-bin/* dist/AgentCut/
+          Copy-Item ../skills/agentcut/SKILL.md dist/AgentCut/agentcut-skill.md
+          Get-ChildItem dist/AgentCut -Filter *.exe | Format-Table Name, Length
+
+      - name: Smoke test (real capture, hooks, UI Automation, render, MCP)
+        run: ./scripts/smoke-test.ps1 -AppDir dist/AgentCut -OutDir smoke
+
+      - name: Upload smoke test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-${{ steps.version.outputs.version }}
+          path: |
+            windows/smoke/*.png
+            windows/smoke/*.json
+            windows/smoke/*.jsonl
+            windows/smoke/recordings/**/*.json
+            windows/smoke/recordings/**/*.log
+            windows/smoke/recordings/**/*.md
+            windows/smoke/recordings/**/steps/*.png
+            windows/smoke/recordings/**/renders/*.mp4
+          if-no-files-found: warn
+
+      - name: Installer and zip
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp "/DAppVersion=$v" "/DSourceDir=$PWD\dist\AgentCut" "/DOutputDir=$PWD\dist" installer/AgentCut.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive -Path dist/AgentCut/* -DestinationPath "dist/AgentCut-$v-win-x64.zip"
+          foreach ($f in Get-ChildItem dist -File | Where-Object { $_.Extension -in ".exe", ".zip" }) {
+            "$((Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower())  $($f.Name)" | Set-Content "$($f.FullName).sha256"
+          }
+          Get-ChildItem dist -File | Format-Table Name, Length
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentCut-${{ steps.version.outputs.version }}-windows
+          path: |
+            windows/dist/AgentCut-Setup-*.exe*
+            windows/dist/AgentCut-*-win-x64.zip*
+
+      - name: Publish release
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $notes = @"
+          AgentCut for Windows $env:VERSION (preview).
+
+          Same MCP tools, HTTP API, templates and project format as AgentCut for Mac. Records displays, windows, apps and regions; tracks clicks, shortcuts and scrolls; names clicked controls with UI Automation; renders polished MP4s and step-by-step guides.
+
+          Install: download AgentCut-Setup-$env:VERSION.exe and run it (no admin needed). The installer is not code-signed yet, so Windows SmartScreen shows "Windows protected your PC": click More info, then Run anyway. A portable zip is also attached.
+
+          Connect Claude Code: claude mcp add agentcut -s user -- "%LOCALAPPDATA%\Programs\AgentCut\agentcut-mcp.exe"
+
+          Requires Windows 10 version 2004 or later, x64. Bundles ffmpeg (GPL, BtbN build).
+          "@
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -like "AgentCut-*" } | ForEach-Object { $_.FullName }
+          gh release view $env:TAG 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+          } else {
+            gh release create $env:TAG @files --target $env:GITHUB_SHA --title "AgentCut for Windows $env:VERSION (preview)" --notes $notes --prerelease
+          }
+          if ($LASTEXITCODE) { exit 1 }

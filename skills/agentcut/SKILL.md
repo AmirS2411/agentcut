@@ -1,6 +1,6 @@
 ---
 name: agentcut
-description: Record the Mac screen, a window, an app or a USB iPhone with AgentCut and turn it into a polished tutorial video (auto-zoom, device mockups, captions) and a step-by-step guide. Use when asked to record a walkthrough, onboarding, training, troubleshooting, demo or bug-report video, or to document a process as steps with screenshots.
+description: Record the screen (Mac or Windows), a window, an app or a USB iPhone (Mac) with AgentCut and turn it into a polished tutorial video (auto-zoom, device mockups, captions) and a step-by-step guide. Use when asked to record a walkthrough, onboarding, training, troubleshooting, demo or bug-report video, or to document a process as steps with screenshots.
 ---
 
 # AgentCut recording workflow
@@ -8,6 +8,8 @@ description: Record the Mac screen, a window, an app or a USB iPhone with AgentC
 AgentCut is a macOS app with an MCP server (`agentcut_*` tools). The app must be installed at
 `/Applications/AgentCut.app` (DMG) or `~/Applications/AgentCut.app` (built from source); the MCP
 bridge launches it if needed.
+On Windows the app installs to `%LOCALAPPDATA%\Programs\AgentCut` (tools and arguments are identical;
+`source_id` for an app is the process name, e.g. `chrome`, `msedge`, and no permissions are needed).
 
 ## Pick the template from the use case
 

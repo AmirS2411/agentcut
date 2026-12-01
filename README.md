@@ -2,14 +2,14 @@
 
 > Formerly **VidRec**. If you built an older version: recordings now live in `~/Movies/AgentCut`, the MCP server is `agentcut-mcp` and tools are `agentcut_*`. Re-run `create-signing-identity.command`, rebuild, and grant Screen Recording + Accessibility once more.
 
-**A native macOS screen recorder built for AI agents.**
+**A native screen recorder built for AI agents, for macOS and Windows.**
 
 Most screen recorders assume a person is at the mouse: you press record, do the task, then spend time editing zooms, captions and highlights by hand. AgentCut flips that. An AI agent (Claude, or anything that speaks MCP or HTTP) starts the recording, narrates each step while it works, tells the camera where to focus, and gets back two finished outputs from one run:
 
 1. **A polished video**: auto-zoom on every action, click ripples, numbered step captions, keystroke pills, an intro card, a device mockup and a branded background.
 2. **A written step-by-step guide**: one annotated screenshot per step, as `guide.md` and a self-contained `guide.html`.
 
-People can use it the same way from the app window, the menu bar or two global shortcuts.
+People can use it the same way from the app window, the menu bar (tray on Windows) or two global shortcuts.
 
 ![AgentCut](docs/cover.png)
 
@@ -41,9 +41,17 @@ What AgentCut's own renderer produced from that take (auto-zoom shots, numbered 
 
 ## Install
 
-Requirements: macOS 15 or later. Apple Silicon or Intel. Windows is not supported yet (see [docs/WINDOWS-PORT.md](docs/WINDOWS-PORT.md)).
+Requirements: macOS 15 or later (Apple Silicon or Intel), or Windows 10 version 2004 or later (x64).
 
-### Download (recommended)
+### Windows (preview)
+
+1. Download **AgentCut-Setup-x.y.z.exe** from the [Windows release](https://github.com/AmirS2411/agentcut/releases?q=windows&expanded=true).
+2. Run it. No admin rights needed; it installs to `%LOCALAPPDATA%\Programs\AgentCut`. The installer is not code-signed yet, so SmartScreen shows "Windows protected your PC": click **More info**, then **Run anyway**.
+3. AgentCut opens and keeps running in the tray, so agents can reach it. No permissions to grant. A portable zip is attached to the same release.
+
+The Windows app is a native C#/.NET port with the same MCP tools, HTTP API, templates and project format. Source, build steps and differences from the Mac app are in [windows/README.md](windows/README.md).
+
+### macOS download (recommended)
 
 1. Download the latest **AgentCut-x.y.z.dmg** from [Releases](https://github.com/AmirS2411/agentcut/releases/latest).
 2. Open the DMG and drag **AgentCut** onto **Applications**.
@@ -95,6 +103,14 @@ claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/age
 ```json
 { "mcpServers": { "agentcut": { "command": "/Applications/AgentCut.app/Contents/MacOS/agentcut-mcp" } } }
 ```
+
+**Windows** (the AI agents pane in the app shows these with your exact path)
+
+```powershell
+claude mcp add agentcut -s user -- "$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe"
+```
+
+Claude Desktop on Windows: `%APPDATA%\Claude\claude_desktop_config.json`, same JSON with `"command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\AgentCut\\agentcut-mcp.exe"`.
 
 An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SKILL.md).
 
@@ -166,7 +182,7 @@ Fields: `aspect` (16:9, 9:16, 1:1, 4:3, source), `mockup` (none, window, browser
 
 ## Output files
 
-`~/Movies/AgentCut/<project-id>/`: `raw.mov`, `meta.json`, `events.json`, `steps.json`, `steps/step-NN.png`, `guide.md`, `guide.html`, `renders/*.mp4`.
+`~/Movies/AgentCut/<project-id>/` on Mac, `%USERPROFILE%\Videos\AgentCut\<project-id>\` on Windows: `raw.mov` (`raw.mp4` on Windows), `meta.json`, `events.json`, `steps.json`, `steps/step-NN.png`, `guide.md`, `guide.html`, `renders/*.mp4`.
 
 ## Project layout
 
@@ -184,6 +200,7 @@ Sources/AgentCutMCP/    the MCP server binary (agentcut-mcp)
 Resources/            Info.plist and app icon
 skills/agentcut/        agent skill
 examples/             custom template example
+windows/              AgentCut for Windows (C#/.NET 10, WPF), see windows/README.md
 build.sh              build, sign and install
 ```
 
@@ -192,6 +209,7 @@ build.sh              build, sign and install
 - Clicks made through browser automation (Chrome DevTools Protocol) do not move the real cursor, so agents driving a browser should call `agentcut_add_step` with `x`/`y`.
 - Touches on a physical iPhone are not tracked; use `⌃⌥⌘S` or agent steps. The iOS Simulator is fully tracked.
 - Region selection is API-only for now.
+- Windows: window and app sources record that window's area of the screen, so keep it on top while recording. iPhone capture is Mac only.
 
 ## Author
 

@@ -5,3 +5,7 @@ build/
 .DS_Store
 recordings/
 work/
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+windows/smoke/

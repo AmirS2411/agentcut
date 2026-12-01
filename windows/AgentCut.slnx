@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentCut.App/AgentCut.App.csproj" />
+    <Project Path="src/AgentCut.Core/AgentCut.Core.csproj" />
+    <Project Path="src/AgentCut.Mcp/AgentCut.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AgentCut.Harness/AgentCut.Harness.csproj" />
+  </Folder>
+</Solution>
