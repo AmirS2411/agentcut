@@ -2,7 +2,8 @@ name: Build DMG
 
 # Tag push (v0.1.1): build a universal DMG and publish a GitHub Release.
 # Pull request touching the build: build the DMG and attach it as a workflow artifact (no release).
-# Manual run: same as a pull request build.
+# Manual run: same as a pull request build, or set release_tag (v0.1.1) to publish a Release
+# from the selected branch (the tag is created on that commit).
 on:
   push:
     tags: ["v*"]
@@ -15,6 +16,11 @@ on:
       - "scripts/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a release with this tag (e.g. v0.1.1). Leave empty for a test build."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -37,9 +43,18 @@ jobs:
 
       - name: Version
         id: version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
+            TAG="$GITHUB_REF_NAME"
+          elif [[ -n "$RELEASE_TAG" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "release_tag must look like v1.2.3"; exit 1; }
+            TAG="$RELEASE_TAG"
+          fi
+          if [[ -n "${TAG:-}" ]]; then
+            VERSION="${TAG#v}"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           else
             BASE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
             VERSION="${BASE}-dev.${GITHUB_RUN_NUMBER}"
@@ -73,10 +88,11 @@ jobs:
             build/AgentCut-*.dmg.sha256
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           cat > build/notes.md <<EOF
           ## Install
@@ -91,7 +107,13 @@ jobs:
           Requires macOS 15 or later. Universal build (Apple Silicon and Intel).
           After updating to a new version, macOS asks for Screen Recording again.
           EOF
-          gh release create "$GITHUB_REF_NAME" \
-            build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 \
-            --title "AgentCut $VERSION" \
-            --notes-file build/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 --clobber
+            gh release edit "$TAG" --title "AgentCut $VERSION" --notes-file build/notes.md
+          else
+            gh release create "$TAG" \
+              build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "AgentCut $VERSION" \
+              --notes-file build/notes.md
+          fi
