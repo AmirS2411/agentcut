@@ -122,6 +122,7 @@ public partial class App : Application
             m.Items.Add(new Forms.ToolStripSeparator());
             m.Items.Add("Open AgentCut", null, (_, _) => ShowMain());
             m.Items.Add("Open Recordings Folder", null, (_, _) => Platform.Open(ProjectStore.Root));
+            m.Items.Add("Check for Updates…", null, (_, _) => { ShowMain(); _main?.ShowUpdates(); });
             m.Items.Add(new Forms.ToolStripSeparator());
             m.Items.Add("Quit AgentCut", null, (_, _) => Quit());
         };

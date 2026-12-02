@@ -6,7 +6,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-let version = "0.1.1"
+let version = "0.1.2"
 let bundleID = "com.amiros.agentcut"
 let port = ProcessInfo.processInfo.environment["AGENTCUT_PORT"] ?? "7878"
 let apiBase = "http://127.0.0.1:\(port)"

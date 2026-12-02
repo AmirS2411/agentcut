@@ -62,8 +62,32 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Building $VERSION"
 
+      # Stable self-signed identity from repo secrets: every release has the same code signature,
+      # so macOS keeps Screen Recording / Accessibility (and AgentCut's keychain item) across updates.
+      # Without the secrets (forks) the build falls back to ad-hoc signing.
+      - name: Signing identity
+        id: sign
+        env:
+          P12: ${{ secrets.AGENTCUT_SIGNING_P12 }}
+          P12_PASSWORD: ${{ secrets.AGENTCUT_SIGNING_PASSWORD }}
+        run: |
+          if [[ -z "$P12" ]]; then echo "No signing secret: ad-hoc signing."; exit 0; fi
+          KC="$RUNNER_TEMP/agentcut-signing.keychain-db"
+          KP="$(openssl rand -hex 16)"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/id.p12"
+          security import "$RUNNER_TEMP/id.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+          rm -f "$RUNNER_TEMP/id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -p codesigning "$KC"
+          echo "id=AgentCut Release Signing" >> "$GITHUB_OUTPUT"
+
       - name: Build universal app
         env:
+          AGENTCUT_SIGN_ID: ${{ steps.sign.outputs.id }}
           AGENTCUT_ARCHS: universal
           AGENTCUT_INSTALL: "0"
           AGENTCUT_VERSION: ${{ steps.version.outputs.version }}
@@ -75,6 +99,7 @@ jobs:
           lipo -info build/AgentCut.app/Contents/MacOS/AgentCut
           lipo -info build/AgentCut.app/Contents/MacOS/agentcut-mcp
           codesign -dv build/AgentCut.app 2>&1 | head -5
+          codesign -d -r- build/AgentCut.app 2>&1 | tail -1
 
       - name: Make DMG
         run: ./scripts/make-dmg.sh
@@ -101,11 +126,13 @@ jobs:
           2. Open AgentCut from Applications. This build is not notarized yet, so macOS blocks the first open:
              go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then confirm.
           3. Grant **Screen Recording** and **Accessibility** when asked, then quit and reopen AgentCut once.
+             From 0.1.2 on, every release has the same signature, so these permissions carry over to later updates.
           4. Connect Claude Code:
              \`claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp\`
 
           Requires macOS 15 or later. Universal build (Apple Silicon and Intel).
-          After updating to a new version, macOS asks for Screen Recording again.
+          Updating from 0.1.1 or earlier: grant Screen Recording and Accessibility once more (if AgentCut still shows
+          "Permissions needed", click Reset in that banner, turn AgentCut on again, then Relaunch).
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 --clobber

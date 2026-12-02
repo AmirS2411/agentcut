@@ -10,6 +10,9 @@ public sealed class Settings
     public bool WebContentOnly { get; set; } = true;
     /// <summary>0 = automatic (60 fps, 30 fps above 1440p).</summary>
     public int CaptureFps { get; set; }
+    /// <summary>Check GitHub for a newer AgentCut for Windows once a day.</summary>
+    public bool AutoCheckUpdates { get; set; } = true;
+    public DateTime? LastUpdateCheck { get; set; }
 
     static readonly object Gate = new();
     static Settings? _current;

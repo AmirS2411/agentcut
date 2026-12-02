@@ -62,6 +62,8 @@ The Windows app is a native C#/.NET port with the same MCP tools, HTTP API, temp
 3. Open AgentCut from Applications. Builds are not notarized yet, so macOS blocks the first open. Go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once per version.
 4. Grant **Screen Recording** and **Accessibility** when asked, then quit and reopen AgentCut once.
 
+Releases from 0.1.2 on share one code signature, so these permissions carry over to later updates. If AgentCut still shows "Permissions needed" after you turned them on (common when updating from 0.1.1 or with two copies installed), click **Reset** in that banner, turn AgentCut on again in System Settings, then click **Relaunch**. Keep only one copy of AgentCut.app.
+
 If Claude reports that `agentcut-mcp` cannot be opened, clear the download flag once:
 
 ```bash
@@ -143,6 +145,7 @@ Typical agent flow: `list_sources` → `start_recording` → (work, calling `add
 - `⌃⌥⌘R` starts and stops from anywhere. `⌃⌥⌘S` adds a step for whatever is under the cursor.
 - A floating HUD (hidden from the recording) shows the time, step count, Step and Stop.
 - Recordings tab: re-render any take with another template, frame or aspect ratio, play the raw take or export the guide.
+- Updates: AgentCut checks GitHub for a new release once a day and offers the download (turn it off in Settings). Check any time with **Check for Updates…** in the app menu or menu bar (Mac) or Settings and the tray menu (Windows).
 
 ## Local HTTP API
 

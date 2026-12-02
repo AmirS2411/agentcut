@@ -120,6 +120,9 @@ struct PermissionsRow: View {
                     Text("Permissions needed").font(.subheadline.weight(.semibold))
                     Text("Screen Recording captures video. Accessibility enables click labels, shortcut tracking and auto step names.")
                         .font(.caption).foregroundStyle(.secondary)
+                    Text("Already turned on in System Settings? macOS needs a relaunch after Screen Recording is granted, and an old entry from a previous version can block the new one: click Reset, turn AgentCut on again, then Relaunch.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 if !screen {
@@ -134,6 +137,12 @@ struct PermissionsRow: View {
                         Permissions.openPrivacy("Privacy_Accessibility")
                     }
                 }
+                Button("Reset") {
+                    Permissions.reset()
+                    Permissions.openPrivacy(!screen ? "Privacy_ScreenCapture" : "Privacy_Accessibility")
+                }
+                .help("Remove AgentCut's old permission entries so macOS can grant this version")
+                Button("Relaunch") { Permissions.relaunch() }
             }
             .padding(12)
             .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
