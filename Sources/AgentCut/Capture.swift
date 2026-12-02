@@ -395,6 +395,29 @@ enum Permissions {
         _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
+    /// Clears AgentCut's own Screen Recording and Accessibility entries (stale ones from older builds
+    /// block the grant). Only this app's bundle id is reset; the user turns it on again afterwards.
+    static func reset() {
+        let id = Bundle.main.bundleIdentifier ?? "com.amiros.agentcut"
+        for service in ["ScreenCapture", "Accessibility"] {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            p.arguments = ["reset", service, id]
+            try? p.run()
+            p.waitUntilExit()
+        }
+    }
+
+    /// Quits and reopens AgentCut (Screen Recording only takes effect after a relaunch).
+    @MainActor
+    static func relaunch() {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundleURL.path]
+        try? p.run()
+        NSApp.terminate(nil)
+    }
+
     @MainActor
     static func openPrivacy(_ anchor: String) {
         if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {

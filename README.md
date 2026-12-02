@@ -62,6 +62,8 @@ The Windows app is a native C#/.NET port with the same MCP tools, HTTP API, temp
 3. Open AgentCut from Applications. Builds are not notarized yet, so macOS blocks the first open. Go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once per version.
 4. Grant **Screen Recording** and **Accessibility** when asked, then quit and reopen AgentCut once.
 
+Releases from 0.1.2 on share one code signature, so these permissions carry over to later updates. If AgentCut still shows "Permissions needed" after you turned them on (common when updating from 0.1.1 or with two copies installed), click **Reset** in that banner, turn AgentCut on again in System Settings, then click **Relaunch**. Keep only one copy of AgentCut.app.
+
 If Claude reports that `agentcut-mcp` cannot be opened, clear the download flag once:
 
 ```bash
