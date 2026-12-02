@@ -26,6 +26,17 @@ struct HTTPRequest {
     var headers: [String: String]
     var body: Data
 
+    /// True when the head is complete but unusable (bad Content-Length), so the caller can drop the connection.
+    static func isInvalid(_ data: Data) -> Bool {
+        guard let range = data.range(of: Data("\r\n\r\n".utf8)),
+              let head = String(data: data.subdata(in: data.startIndex..<range.lowerBound), encoding: .utf8) else { return false }
+        for l in head.components(separatedBy: "\r\n").dropFirst() {
+            guard let i = l.firstIndex(of: ":"), l[..<i].trimmingCharacters(in: .whitespaces).lowercased() == "content-length" else { continue }
+            guard let n = Int(l[l.index(after: i)...].trimmingCharacters(in: .whitespaces)), n >= 0, n <= ControlServer.maxBody else { return true }
+        }
+        return false
+    }
+
     static func parse(_ data: Data) -> HTTPRequest? {
         guard let range = data.range(of: Data("\r\n\r\n".utf8)) else { return nil }
         guard let head = String(data: data.subdata(in: data.startIndex..<range.lowerBound), encoding: .utf8) else { return nil }
@@ -39,7 +50,8 @@ struct HTTPRequest {
             headers[l[..<i].trimmingCharacters(in: .whitespaces).lowercased()] =
                 l[l.index(after: i)...].trimmingCharacters(in: .whitespaces)
         }
-        let len = Int(headers["content-length"] ?? "0") ?? 0
+        // Reject negative or oversized lengths: a negative value would build an invalid range and trap.
+        guard let len = Int(headers["content-length"] ?? "0"), len >= 0, len <= ControlServer.maxBody else { return nil }
         let bodyStart = range.upperBound
         guard data.distance(from: bodyStart, to: data.endIndex) >= len else { return nil }
         let body = data.subdata(in: bodyStart..<data.index(bodyStart, offsetBy: len))
@@ -82,44 +94,36 @@ struct HTTPResponse {
 final class ControlServer {
     static let shared = ControlServer()
     static let port: UInt16 = UInt16(ProcessInfo.processInfo.environment["AGENTCUT_PORT"] ?? "") ?? 7878
+    static let maxBody = 10_000_000
 
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "agentcut.api")
-    private var usedFallback = false
 
+    /// Binds 127.0.0.1 only. If the port is taken, the API stays off and the app says so;
+    /// it never falls back to listening on all interfaces.
     func start() {
         _ = APIToken.value
         do {
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true
             params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: Self.port)!)
-            try listen(NWListener(using: params))
-        } catch {
-            startFallback()
-        }
-    }
-
-    private func startFallback() {
-        guard !usedFallback else { return }
-        usedFallback = true
-        listener?.cancel()
-        if let l = try? NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: Self.port)!) {
-            listen(l)
-        } else {
-            NSLog("AgentCut: could not open API port \(Self.port)")
-        }
-    }
-
-    private func listen(_ l: NWListener) {
-        l.newConnectionHandler = { [weak self] c in self?.accept(c) }
-        l.stateUpdateHandler = { [weak self] state in
-            if case .failed(let e) = state {
-                NSLog("AgentCut API listener failed: \(e)")
-                self?.queue.async { self?.startFallback() }
+            let l = try NWListener(using: params)
+            l.newConnectionHandler = { [weak self] c in self?.accept(c) }
+            l.stateUpdateHandler = { state in
+                if case .failed(let e) = state { Self.reportUnavailable("\(e)") }
             }
+            l.start(queue: queue)
+            listener = l
+        } catch {
+            Self.reportUnavailable("\(error)")
         }
-        l.start(queue: queue)
-        listener = l
+    }
+
+    private static func reportUnavailable(_ reason: String) {
+        NSLog("AgentCut: API port 127.0.0.1:\(port) unavailable (\(reason)). Another process may be using it; set AGENTCUT_PORT to change it.")
+        Task { @MainActor in
+            AppModel.shared.show("Agent API unavailable: port \(port) is in use", error: true)
+        }
     }
 
     private func isLocal(_ c: NWConnection) -> Bool {
@@ -147,7 +151,7 @@ final class ControlServer {
                     let resp = await APIRouter.handle(req)
                     c.send(content: resp.data, completion: .contentProcessed { _ in c.cancel() })
                 }
-            } else if done || error != nil || buf.count > 10_000_000 {
+            } else if done || error != nil || buf.count > ControlServer.maxBody + 64 * 1024 || HTTPRequest.isInvalid(buf) {
                 c.cancel()
             } else {
                 self?.receive(c, buf)

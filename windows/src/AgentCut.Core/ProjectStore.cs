@@ -86,6 +86,11 @@ public static class ProjectStore
         }
     }
 
+    /// <summary>A project id is a single folder name inside the recordings root: no separators, no "." or "..", not rooted.</summary>
+    public static bool IsValidId(string? id) =>
+        !string.IsNullOrEmpty(id) && id.Length <= 120 && !id.StartsWith('.') && !id.EndsWith(' ') && !id.EndsWith('.')
+        && id.IndexOfAny(['/', '\\', ':', '\0']) < 0 && id.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
     public static string Dir(string id) => Path.Combine(Root, id);
 
     /// <summary>raw.mp4 on Windows. A raw.mov copied over from a Mac still works.</summary>

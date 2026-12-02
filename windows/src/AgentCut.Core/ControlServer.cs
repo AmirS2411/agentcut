@@ -58,6 +58,7 @@ public sealed class HttpRequest
             if (i > 0) req.Headers[l[..i].Trim()] = l[(i + 1)..].Trim();
         }
         var len = int.TryParse(req.Headers.GetValueOrDefault("content-length"), out var n) ? n : 0;
+        if (len < 0 || len > 10_000_000) throw new FormatException("Invalid Content-Length");
         var bodyStart = end + 4;
         if (length - bodyStart < len) return null;
         req.Body = data[bodyStart..(bodyStart + len)];
