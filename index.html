@@ -228,6 +228,15 @@ footer.sf li{margin:0 0 9px;font-size:14px;color:var(--muted)}
 footer.sf a:hover{color:var(--ink)}
 footer.sf .fl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);margin-top:36px;padding-top:22px;font-size:13px}
 @media(max-width:860px){footer.sf .fg{grid-template-columns:1fr 1fr;gap:28px 20px}footer.sf .fb{grid-column:1/-1}}
+
+/* hero-fold */
+@media(min-width:900px){
+.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:88px 0 40px}
+.hero>.wrap{width:100%}
+.hero img.ic{width:clamp(60px,10vh,96px);height:auto;margin-bottom:clamp(12px,2.6vh,26px)}
+.hero h1{font-size:clamp(40px,min(7vw,9.4vh),86px);max-width:11.2em;text-wrap:balance}
+.hero .sub{margin-top:clamp(12px,2.2vh,22px)}
+}
 </style>
 </head>
 <body>

@@ -237,6 +237,22 @@ for fn, (title, desc) in META.items():
 t = (R / "404.html").read_text()
 (R / "404.html").write_text(apply_footer(t))
 
+# ---------- homepage hero: full first screen on wide screens, always above the fold ----------
+HERO_CSS = """
+/* hero-fold */
+@media(min-width:900px){
+.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:88px 0 40px}
+.hero>.wrap{width:100%}
+.hero img.ic{width:clamp(60px,10vh,96px);height:auto;margin-bottom:clamp(12px,2.6vh,26px)}
+.hero h1{font-size:clamp(40px,min(7vw,9.4vh),86px);max-width:11.2em;text-wrap:balance}
+.hero .sub{margin-top:clamp(12px,2.2vh,22px)}
+}
+"""
+t = (R / "index.html").read_text()
+if "/* hero-fold */" not in t:
+    t = t.replace("</style>", HERO_CSS + "</style>", 1)
+    (R / "index.html").write_text(t)
+
 # ---------- privacy: disclose Cloudflare Web Analytics ----------
 OLD = "- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no analytics or advertising scripts."
 NEW = "- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no advertising scripts. It uses Cloudflare Web Analytics, which counts page views without cookies and without tracking you across sites."
