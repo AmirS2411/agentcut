@@ -24,6 +24,7 @@ SHORT = {
 
 # ---------- footer ----------
 FOOTER_CSS = """
+img[width][height]{height:auto}
 footer.sf{border-top:1px solid var(--line);padding:48px 0 56px;margin-top:40px}
 footer.sf .wrap{display:block;font-size:14px;color:var(--muted)}
 footer.sf .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px}
@@ -222,7 +223,7 @@ for fn, (title, desc) in META.items():
             t = t.replace('<a href="/developers">Developers</a></div>', '<a href="/developers">Developers</a><a href="/blog">Blog</a></div>', 1)
         # image dimensions
         t = t.replace('<a href="#" class="logo"><img src="/assets/icon.png" alt="">', '<a href="#" class="logo"><img src="/assets/icon.png" alt="" width="36" height="36">', 1)
-        t = t.replace('<img class="ic" src="/assets/icon.png" alt="AgentCut app icon">', '<img class="ic" src="/assets/icon.png" alt="AgentCut app icon" width="256" height="256" fetchpriority="high">', 1)
+        t = t.replace('<img class="ic" src="/assets/icon.png" alt="AgentCut app icon">', '<img class="ic" src="/assets/icon.png" alt="AgentCut app icon" width="96" height="96" fetchpriority="high">', 1)
         t = re.sub(r'(\n\s*)<img src="/assets/icon.png" alt="">', r'\1<img src="/assets/icon.png" alt="" width="64" height="64">', t, count=1)
     else:
         t = re.sub(r'<nav class="nl" aria-label="Main">', '<nav class="nl" aria-label="Main"><a href="/blog">Blog</a>', t, count=1) if 'href="/blog"' not in t.split("</header>")[0] else t
