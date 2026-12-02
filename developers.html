@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentCut for developers and AI agents</title>
-<meta name="description" content="Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.">
+<title>AgentCut for developers: MCP tools and local HTTP API</title>
+<meta name="description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 13 MCP tools, the local HTTP API, command line options and template fields.">
 <link rel="canonical" href="https://getagentcut.com/developers">
 <link rel="alternate" type="text/markdown" href="/developers.md">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgentCut">
-<meta property="og:title" content="AgentCut for developers and AI agents">
-<meta property="og:description" content="Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.">
+<meta property="og:title" content="AgentCut for developers: MCP tools and local HTTP API">
+<meta property="og:description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 13 MCP tools, the local HTTP API, command line options and template fields.">
 <meta property="og:url" content="https://getagentcut.com/developers">
 <meta property="og:image" content="https://getagentcut.com/assets/og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,12 +57,23 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-
 footer nav{display:flex;gap:22px;flex-wrap:wrap}
 footer a:hover{color:var(--ink)}
 @media(max-width:760px){.nl a.hide,.nl a[href="/developers"]{display:none}.nl{gap:16px}.logo{font-size:18px}}
+
+footer.sf{border-top:1px solid var(--line);padding:48px 0 56px;margin-top:40px}
+footer.sf .wrap{display:block;font-size:14px;color:var(--muted)}
+footer.sf .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px}
+footer.sf .fb p{margin:12px 0 0;max-width:260px;line-height:1.6;font-size:14px;color:var(--muted)}
+footer.sf h2{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin:4px 0 12px}
+footer.sf ul{list-style:none;margin:0;padding:0}
+footer.sf li{margin:0 0 9px;font-size:14px;color:var(--muted)}
+footer.sf a:hover{color:var(--ink)}
+footer.sf .fl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);margin-top:36px;padding-top:22px;font-size:13px}
+@media(max-width:860px){footer.sf .fg{grid-template-columns:1fr 1fr;gap:28px 20px}footer.sf .fb{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
 <a href="/" class="logo"><img src="/assets/icon.png" alt="" width="36" height="36">AgentCut</a>
-<nav class="nl" aria-label="Main"><a href="/developers" aria-current="page">Developers</a><a href="/about" class="hide">About</a><a href="https://github.com/AmirS2411/agentcut" class="hide">GitHub</a><a class="btn" href="/#download">Download</a></nav>
+<nav class="nl" aria-label="Main"><a href="/blog">Blog</a><a href="/developers" aria-current="page">Developers</a><a href="/about" class="hide">About</a><a href="https://github.com/AmirS2411/agentcut" class="hide">GitHub</a><a class="btn" href="/#download">Download</a></nav>
 </div></header>
 <main class="doc">
 <h1>AgentCut for developers and AI agents</h1>
@@ -205,10 +216,16 @@ curl -s -X POST 127.0.0.1:7878/record/stop -H &quot;X-AgentCut-Token: $TOKEN&quo
 <li>On Windows, window and app sources record that window's area of the screen, so keep it on top. iPhone capture is Mac only.</li>
 </ul>
 </main>
-<footer><div class="wrap">
-<a href="/" class="logo" style="font-size:16px"><img src="/assets/icon.png" alt="" style="width:26px">AgentCut</a>
-<nav aria-label="Footer"><a href="/developers">Developers</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/AmirS2411/agentcut">GitHub</a></nav>
-<span>Built by Amir Shneider</span>
+<footer class="sf"><div class="wrap">
+<div class="fg">
+<div class="fb"><a href="/" class="logo" style="font-size:16px"><img src="/assets/icon.png" alt="" width="26" height="26" style="width:26px">AgentCut</a>
+<p>Free, open-source screen recorder that AI agents drive. One take gives you a finished video and a step-by-step guide.</p></div>
+<div><h2>Guides</h2><ul><li><a href="/blog/ai-step-by-step-guide-generator">AI step-by-step guide generator</a></li><li><a href="/blog/record-demo-video-with-claude-code">Record a demo with Claude Code</a></li><li><a href="/blog/mcp-screen-recorder">MCP screen recorder</a></li><li><a href="/blog/bug-report-screen-recording">Bug report screen recording</a></li></ul></div>
+<div><h2>Compare</h2><ul><li><a href="/blog/screen-studio-alternative">Screen Studio alternative</a></li><li><a href="/blog/agentcut-vs-cap">AgentCut vs Cap</a></li><li><a href="/blog">All articles</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="https://github.com/AmirS2411/agentcut/releases">Releases</a></li><li><a href="https://github.com/AmirS2411/agentcut">GitHub</a></li></ul></div>
+<div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://github.com/AmirS2411/agentcut/blob/main/LICENSE">MIT License</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+</div>
+<div class="fl"><span>Built by Amir Shneider</span><span>Recordings stay on your computer.</span></div>
 </div></footer>
 </body>
 </html>

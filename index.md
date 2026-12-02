@@ -1,7 +1,7 @@
 ---
 title: AgentCut | The screen recorder built for AI agents
 url: https://getagentcut.com/
-description: Free, open-source screen recorder that AI agents drive over MCP. One take gives you a polished demo video and a step-by-step guide.
+description: Free, open-source screen recorder your AI agent drives over MCP. One take gives you a polished demo video and a step-by-step guide. Mac and Windows.
 ---
 
 # AgentCut: the screen recorder built for AI agents

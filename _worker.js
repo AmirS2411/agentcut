@@ -12,6 +12,13 @@ const MD_FOR_PATH = {
   "/contact": "/contact.md",
   "/privacy": "/privacy.md",
   "/developers": "/developers.md",
+  "/blog": "/blog.md",
+  "/blog/screen-studio-alternative": "/blog/screen-studio-alternative.md",
+  "/blog/ai-step-by-step-guide-generator": "/blog/ai-step-by-step-guide-generator.md",
+  "/blog/record-demo-video-with-claude-code": "/blog/record-demo-video-with-claude-code.md",
+  "/blog/agentcut-vs-cap": "/blog/agentcut-vs-cap.md",
+  "/blog/mcp-screen-recorder": "/blog/mcp-screen-recorder.md",
+  "/blog/bug-report-screen-recording": "/blog/bug-report-screen-recording.md",
 };
 
 const MD_TYPE = "text/markdown; charset=utf-8";
@@ -74,8 +81,27 @@ function withHeaders(res, extra) {
   return out;
 }
 
+const SECURITY_HEADERS = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
+function secure(res) {
+  if (!res || res.status === 101) return res;
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
+    return secure(await handle(request, env));
+  },
+};
+
+async function handle(request, env) {
+  {
     const url = new URL(request.url);
 
     // Canonical host
@@ -150,5 +176,5 @@ export default {
     }
 
     return res;
-  },
-};
+  }
+}

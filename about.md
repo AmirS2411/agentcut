@@ -1,7 +1,7 @@
 ---
 title: About AgentCut
 url: https://getagentcut.com/about
-description: Who builds AgentCut, why it exists and how the project is run.
+description: Who builds AgentCut, why it exists and how the free, MIT-licensed project is run. Built by Amir Shneider with Claude, for macOS and Windows.
 ---
 
 # About AgentCut

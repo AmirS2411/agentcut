@@ -1,7 +1,7 @@
 ---
 title: AgentCut for developers and AI agents
 url: https://getagentcut.com/developers
-description: Quickstart, MCP tools, local HTTP API, command line and templates for AgentCut.
+description: Set up AgentCut with Claude Code or any MCP client. Quickstart, the 13 MCP tools, the local HTTP API, command line options and template fields.
 ---
 
 # AgentCut for developers and AI agents

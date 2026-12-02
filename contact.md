@@ -1,7 +1,7 @@
 ---
 title: Contact AgentCut
 url: https://getagentcut.com/contact
-description: How to report a bug, ask a question or reach the AgentCut maintainer.
+description: Report a bug, request a feature or ask a question about AgentCut. Open a GitHub issue or email the maintainer directly.
 ---
 
 # Contact

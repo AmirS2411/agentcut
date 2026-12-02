@@ -272,7 +272,7 @@ AgentCut is built to keep your recordings on your own computer. This page covers
 
 ## This website
 
-- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no analytics or advertising scripts.
+- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no advertising scripts. It uses Cloudflare Web Analytics, which counts page views without cookies and without tracking you across sites.
 - Cloudflare processes standard request data (such as IP address, user agent and requested URL) to deliver and protect the site, under Cloudflare's privacy policy.
 - Fonts are loaded from Google Fonts, so Google receives your IP address and user agent when the page loads.
 - Downloads are served by GitHub Releases, under GitHub's privacy statement.
@@ -282,3 +282,342 @@ AgentCut is built to keep your recordings on your own computer. This page covers
 Questions about privacy: amirshn@gmail.com or https://getagentcut.com/contact
 
 If this policy changes, the date at the top of this page changes with it.
+
+---
+
+URL: https://getagentcut.com/blog/screen-studio-alternative
+
+# A free, open-source Screen Studio alternative for Mac and Windows
+
+Screen Studio made one idea popular: you record your screen, and the app adds smooth zooms, a clean background and a polished cursor for you. Most people looking for an alternative want the same result without a subscription, or on Windows, or with something more than a video at the end.
+
+AgentCut covers all three. It is free and MIT-licensed, it runs on macOS 15+ and Windows 10+ (preview), and every recording also produces a written step-by-step guide with annotated screenshots.
+
+## What you get from one recording
+
+- **Auto-zoom on every step.** The camera moves in on clicks, typing and each step, holds still while you read, then eases back out. It works like an editor's cut: one calm shot per step, no cursor chasing.
+- **Click ripples, step captions and keystroke labels.** Each action is visible, numbered and named ("Click the Save button").
+- **Backgrounds and device frames.** Window, browser, laptop, iPhone and iPad frames on a gradient background.
+- **Three formats from the same take.** Re-render in 16:9 for the web, 9:16 for Reels, TikTok and Shorts, or 1:1 for LinkedIn. You never record twice.
+- **A written guide.** `guide.md` and `guide.html` with one annotated screenshot per step, ready for a help center or an internal wiki.
+
+## The part Screen Studio does not do: your AI agent can record
+
+AgentCut is built so an AI agent can drive it. Claude Code, Claude Desktop or any MCP client can start a recording, narrate each step while it operates the software, point the camera, and stop. You ask for "a walkthrough of creating a project, with a guide" and get both files back. People can still record by hand from the app, the menu bar or a hotkey.
+
+## AgentCut and Screen Studio side by side
+
+| | AgentCut | Screen Studio |
+|---|---|---|
+| Price | Free, including commercial use | Paid subscription, no free plan |
+| License | Open source (MIT) | Closed source |
+| Platforms | macOS 15+, Windows 10+ (preview) | macOS |
+| Auto-zoom, click effects, backgrounds | Yes | Yes |
+| Step-by-step written guide | Yes, Markdown and HTML | No |
+| AI agent control (MCP, local API) | Yes | No |
+| Manual timeline editor | No (re-render with another template instead) | Yes |
+| Webcam overlay, cloud share links | No | Yes |
+
+Checked on December 2, 2026. See [screen.studio](https://screen.studio) for its current plans.
+
+## When Screen Studio is still the better pick
+
+Be honest with yourself about how you work. If you edit by hand on a timeline, need a webcam bubble, or want to share a link straight from the app, Screen Studio has more of that today. AgentCut is at version 0.1 and keeps its scope tight: record once, get a finished video and a guide, change the look by re-rendering.
+
+## Other open-source options
+
+Recordly, OpenScreen and Screenize are open-source recorders with Screen Studio-style zooms and a timeline editor. They are good choices if you want to edit by hand. AgentCut is the one to pick if you want the edit done for you, a written guide alongside the video, or an AI agent to do the recording.
+
+## Get started
+
+1. Download AgentCut for [Mac](https://getagentcut.com/download/mac) or [Windows](https://getagentcut.com/download/windows).
+2. Open it, grant Screen Recording (and optionally Accessibility on Mac), and press `⌃⌥⌘R` to record.
+3. To let Claude record for you, follow the [developer quickstart](https://getagentcut.com/developers).
+
+## FAQ
+
+**Is AgentCut really free?** Yes. There is no paid tier, no account and no watermark. The MIT license allows commercial use.
+
+**Does it work on Windows?** Yes, as a preview build with the same templates, MCP tools and project format as the Mac app.
+
+**Does it upload my recordings?** No. Recordings, renders and guides stay on your computer.
+
+Related: [AgentCut vs Cap](https://getagentcut.com/blog/agentcut-vs-cap) · [AI step-by-step guide generator](https://getagentcut.com/blog/ai-step-by-step-guide-generator)
+
+---
+
+URL: https://getagentcut.com/blog/ai-step-by-step-guide-generator
+
+# AI step-by-step guide generator: turn one screen recording into a guide
+
+Writing a how-to guide by hand means doing the task, taking a screenshot after every click, cropping, adding arrows and writing a line for each step. A guide generator does that while you work. AgentCut does it for free, keeps everything on your computer, and gives you a finished video from the same recording.
+
+## How it works
+
+1. **Record the task once.** Press `⌃⌥⌘R` on Mac (or `Ctrl+Alt+Shift+R` on Windows), or let an AI agent record it for you.
+2. **AgentCut tracks each step.** Clicks and keyboard shortcuts become steps. With Accessibility on, it names the control you clicked: "Click the Save button". An agent can name steps itself as it works.
+3. **Stop, and the guide is ready.** You get one annotated screenshot per step and the guide in two formats.
+
+## What the guide contains
+
+- `steps/step-01.png`, `step-02.png` and so on, each with the click point marked and the step number.
+- `guide.md`: Markdown you can paste into Notion, Confluence, GitHub, a help center or a docs site.
+- `guide.html`: a self-contained page you can open, print or send.
+- The video: auto-zoom on each step, click ripples, numbered captions, in 16:9, 9:16 or 1:1.
+
+## Good uses
+
+- **Customer onboarding and help-center articles.** Record the flow once, publish the guide and embed the video.
+- **Internal SOPs and runbooks.** Turn "how we close the month" or "how to provision a laptop" into a guide anyone can follow.
+- **Training.** The `training` and `onboarding` templates are tuned for slow, readable steps.
+- **Bug reports.** The `bug-report` template keeps the source size, skips zoom and labels every click. See [how to record a bug report video](https://getagentcut.com/blog/bug-report-screen-recording).
+
+## Let an AI agent write the guide while it works
+
+If you use Claude Code, Claude Desktop or another MCP client, connect AgentCut and ask: "Show me how to invite a teammate in our admin panel, and make a guide." The agent starts the recording, announces each step before it acts ("Open Settings", "Click Invite"), and returns the video and the guide. Steps the agent names win over auto-detected clicks, so the guide reads the way a person would write it. Setup takes one command: see the [developer quickstart](https://getagentcut.com/developers).
+
+## Privacy
+
+Typed text is never stored, only the fact that typing happened and which shortcuts were pressed. Field values are never read. Nothing is uploaded: the guide and video are files on your computer.
+
+## How it compares
+
+Hosted tools such as Scribe, Guidde and Supademo turn recordings into guides in the cloud, with team libraries, editing and sharing. AgentCut is a local, open-source app: no account, no upload, and a video in the same pass. Pick a hosted tool if you need a shared library and in-browser editing. Pick AgentCut if you want files you own, an AI agent that can record, or a free option.
+
+## FAQ
+
+**What formats does the guide come in?** Markdown (`guide.md`), a self-contained HTML page (`guide.html`) and one PNG per step.
+
+**Can I edit the guide?** Yes. It is plain Markdown and HTML, so edit it in any editor.
+
+**Does it need an internet connection?** No. Recording, rendering and guide export run on your computer.
+
+Related: [Record a demo with Claude Code](https://getagentcut.com/blog/record-demo-video-with-claude-code) · [Screen Studio alternative](https://getagentcut.com/blog/screen-studio-alternative)
+
+---
+
+URL: https://getagentcut.com/blog/record-demo-video-with-claude-code
+
+# How to record a product demo video with Claude Code
+
+Claude Code can already operate your app in a browser or on the desktop. With AgentCut connected, it can also film what it does: start a recording, narrate each step, aim the camera and hand you a finished video and a written guide.
+
+## What you need
+
+- AgentCut installed: [Mac](https://getagentcut.com/download/mac) (macOS 15+) or [Windows](https://getagentcut.com/download/windows) (Windows 10+, preview).
+- Claude Code.
+- On Mac, Screen Recording permission for AgentCut (Accessibility is optional and only used to name buttons in captions).
+
+## Step 1: Connect AgentCut to Claude Code
+
+On Mac:
+
+```bash
+claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
+```
+
+On Windows (PowerShell):
+
+```powershell
+claude mcp add agentcut -s user -- "$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe"
+```
+
+Claude now has 13 `agentcut_*` tools. The MCP server starts the app if it is not running.
+
+## Step 2: Ask for the demo
+
+Be specific about the flow, the audience and the format:
+
+```text
+Record a demo of creating a new project in our app at localhost:3000.
+Use the feature-demo template, browser frame, and make a guide too.
+Keep it under 60 seconds.
+```
+
+Claude will check permissions, pick the browser window as the source, start recording, and call `agentcut_add_step` before each action ("Click New project", "Name it Q1 launch"). Those step titles become the on-screen captions and the guide headings.
+
+## Step 3: Get the files
+
+When Claude stops the recording, AgentCut renders the video and writes the guide. Each take is a folder:
+
+- `renders/*.mp4`: the finished video with auto-zoom, click ripples and captions.
+- `guide.md` and `guide.html`, with `steps/step-NN.png` screenshots.
+
+## Step 4: Make more formats without recording again
+
+Ask Claude to re-render the same take:
+
+```text
+Re-render that take as social-vertical for Reels, and as square-tutorial for LinkedIn.
+```
+
+The 10 built-in templates cover onboarding, training, troubleshooting, feature demos, laptop and iPhone showcases, bug reports, vertical social and square tutorials. You can add your own brand colors with a small JSON template.
+
+## Tips for a clean demo
+
+- **Record the narrowest source.** A single browser window looks better than a full display, and AgentCut crops browser recordings to the page itself.
+- **Pause between actions.** About one second per step gives the camera time to settle.
+- **Pass coordinates for browser automation.** Playwright and other DevTools-driven clicks do not move the real cursor, so Claude should send `x`/`y` with each step. The AgentCut skill tells it to.
+- **Use real data.** Typed text is never stored, but it is visible in the video, so use a demo account.
+
+## Without Claude Code
+
+The same works from Claude Desktop (add the server to `claude_desktop_config.json`), any MCP client, or a script calling the local HTTP API at `127.0.0.1:7878`. Details are on the [developers page](https://getagentcut.com/developers).
+
+Related: [MCP screen recorder](https://getagentcut.com/blog/mcp-screen-recorder) · [AI step-by-step guide generator](https://getagentcut.com/blog/ai-step-by-step-guide-generator)
+
+---
+
+URL: https://getagentcut.com/blog/agentcut-vs-cap
+
+# AgentCut vs Cap: two screen recorders for AI agents compared
+
+Cap and AgentCut are both open-source screen recorders that an AI agent can control. They solve different problems. Cap is a recording and sharing platform, like an open-source Loom, with a CLI and MCP server so agents can record, upload and read transcripts. AgentCut is a local production tool: the agent records a task and gets back a finished, edited video and a step-by-step guide.
+
+## Side by side
+
+| | AgentCut | Cap |
+|---|---|---|
+| Main job | Finished demo video + written guide from one take | Record, share links, transcripts and summaries |
+| Agent interface | MCP server (13 tools) and local HTTP API | CLI and local MCP server |
+| Step-by-step guide | Yes: Markdown, HTML, annotated screenshots | Not offered |
+| Auto-zoom, click effects, step captions | Applied automatically, no editing | Zooms in its editor |
+| Share links, comments, team library | No | Yes |
+| Platforms | macOS 15+, Windows 10+ (preview) | macOS, Windows, Linux |
+| Source license | MIT | AGPLv3 |
+| Commercial use of the official app | Free | Needs a paid Desktop License or Cap Pro |
+| Where files live | Your computer only | Local, plus Cap cloud when you share |
+
+Checked on December 2, 2026 against [cap.so/agents](https://cap.so/agents), [cap.so/pricing](https://cap.so/pricing) and Cap's [commercial license page](https://cap.so/docs/commercial-license).
+
+## Pick Cap if
+
+- You want to send a link: share pages, comments, transcripts and AI summaries are Cap's core.
+- You need Linux, or a webcam overlay.
+- Your team already works in async video, like Loom.
+
+## Pick AgentCut if
+
+- You want the edit done: calm auto-zoom on each step, numbered captions, keystroke labels and a device frame, without a timeline.
+- You need documentation as well as video. Every take produces `guide.md`, `guide.html` and one annotated screenshot per step.
+- You want one take in several formats: 16:9, 9:16 and 1:1 by re-rendering.
+- You use it for work and want no license fee. AgentCut is MIT and free for commercial use.
+- Nothing may leave the machine. AgentCut has no cloud, and its API only listens on 127.0.0.1.
+
+## How the agent workflow differs
+
+With Cap, an agent typically records a clip, uploads it and works with the transcript or summary. With AgentCut, the agent narrates while it works: it calls `agentcut_add_step` before each action, so the captions and the guide follow what it meant to do, not just where the mouse went. Then it calls `agentcut_render` for each format it needs.
+
+## Can you use both?
+
+Yes. Some teams record and share quick updates with Cap and use AgentCut for polished demos, onboarding videos and help-center guides.
+
+## Try AgentCut
+
+Download for [Mac](https://getagentcut.com/download/mac) or [Windows](https://getagentcut.com/download/windows), then connect it to Claude Code in one command: [developer quickstart](https://getagentcut.com/developers).
+
+Related: [Screen Studio alternative](https://getagentcut.com/blog/screen-studio-alternative) · [MCP screen recorder](https://getagentcut.com/blog/mcp-screen-recorder)
+
+---
+
+URL: https://getagentcut.com/blog/mcp-screen-recorder
+
+# MCP screen recorder: let your AI agent record its own demos
+
+Agents now operate software: they click through admin panels, test checkout flows and set up accounts. The Model Context Protocol (MCP) lets them use tools. AgentCut is the screen recorder they call through MCP, so the work they do becomes a video and a guide a person can follow later.
+
+## Why a plain screen recorder falls short
+
+A recorder that only starts and stops gives the agent a raw file. Someone still has to cut it, zoom in, add captions and write the steps. AgentCut takes direction during the take, so the output is finished when the recording stops.
+
+## What the agent can do
+
+| Tool | What the agent uses it for |
+|---|---|
+| `agentcut_status` | Check the app, version and permissions |
+| `agentcut_list_sources` | Find the window, display, app or device to record |
+| `agentcut_start_recording` | Start with a template, mode (video, steps or both) and title |
+| `agentcut_add_step` | Narrate the next action; optional `x`/`y` aims the camera |
+| `agentcut_focus` | Hold the camera on a point |
+| `agentcut_add_marker` | Drop a labelled marker on the timeline |
+| `agentcut_stop_recording` | Stop and get the steps, screenshots and guide paths |
+| `agentcut_render` | Render or re-render with another template, frame or aspect |
+| `agentcut_export_guide` | Write `guide.md` and `guide.html` |
+
+Plus tools to list templates and projects, read one project and request permissions. The full list is on the [developers page](https://getagentcut.com/developers).
+
+## A typical session
+
+1. The agent checks status and picks the browser window.
+2. It starts a recording with `template: "onboarding"` and `mode: "both"`.
+3. Before each action it calls `agentcut_add_step` ("Open Billing", "Click Add card"), then acts, then waits about a second.
+4. It stops, the render starts, and it reports the MP4 and guide paths.
+
+The steps the agent names take priority over auto-detected clicks within one second, so captions match intent.
+
+## Works with
+
+- **Claude Code**: `claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp`
+- **Claude Desktop**: add the same path to `claude_desktop_config.json`.
+- **Any MCP client** that runs stdio servers, and any script through the local HTTP API (OpenAPI spec at [getagentcut.com/openapi.json](https://getagentcut.com/openapi.json)).
+
+## Safe by design
+
+- The HTTP API listens only on 127.0.0.1 and every call needs a token stored in your user folder.
+- Typed text is never stored. AgentCut's own windows and HUD are hidden from the recording.
+- No system permission prompt appears during a take, so it never ends up in the video.
+
+## Get it
+
+Free and open source (MIT) for macOS 15+ and Windows 10+ (preview): [download for Mac](https://getagentcut.com/download/mac), [download for Windows](https://getagentcut.com/download/windows), [source on GitHub](https://github.com/AmirS2411/agentcut).
+
+Related: [Record a demo with Claude Code](https://getagentcut.com/blog/record-demo-video-with-claude-code) · [AgentCut vs Cap](https://getagentcut.com/blog/agentcut-vs-cap)
+
+---
+
+URL: https://getagentcut.com/blog/bug-report-screen-recording
+
+# How to record a bug report video engineers can act on
+
+"It broke when I clicked the thing" costs an engineer half an hour. A good bug report shows the exact steps, in order, with what was clicked and what happened. AgentCut records that once and gives you both a repro video and written steps to paste into the ticket.
+
+## Use the bug-report template
+
+The `bug-report` template is built for accuracy, not polish:
+
+- Keeps the original size and 30 fps, with no zoom, so nothing is hidden.
+- Shows a ripple on every click and a label for every keyboard shortcut.
+- Numbers each step and names the control when Accessibility is on: "Click the Submit order button".
+
+## Record the repro
+
+1. Open AgentCut, choose the window where the bug happens and select `bug-report`.
+2. Press `⌃⌥⌘R` (Mac) or `Ctrl+Alt+Shift+R` (Windows).
+3. Reproduce the bug. Press `⌃⌥⌘S` to add a step for something that has no click, like "Wait for the spinner".
+4. Press the hotkey again to stop.
+
+## Paste it into the ticket
+
+You get:
+
+- The repro video in `renders/` (named after the template, for example `bug-report-source-....mp4`).
+- `guide.md`: numbered steps with a screenshot each. Paste it into Jira, Linear or GitHub Issues as the "Steps to reproduce".
+- `events.json`: the timed list of clicks and shortcuts, if someone needs exact timings.
+
+## Let an AI agent reproduce it
+
+If an agent is testing your app (for example Claude Code driving a browser), it can record its own repro: "Reproduce the checkout error with the bug-report template and give me the steps." It narrates each action, so the steps read clearly, and it passes click coordinates when it drives the browser over the DevTools protocol.
+
+## Privacy for bug reports
+
+Typed text is never stored in the step data, only that typing happened. It is still visible on screen in the video, so use a test account when the bug involves personal data. Nothing is uploaded; you choose where the files go.
+
+## FAQ
+
+**Can I record a phone bug?** On a Mac you can record an iPhone or iPad over USB, and the iOS Simulator with touches tracked.
+
+**Does it record sound?** System audio and your microphone are optional and mixed into the video.
+
+**Is it free for company use?** Yes. AgentCut is MIT-licensed with no paid tier.
+
+Related: [AI step-by-step guide generator](https://getagentcut.com/blog/ai-step-by-step-guide-generator) · [MCP screen recorder](https://getagentcut.com/blog/mcp-screen-recorder)

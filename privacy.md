@@ -1,7 +1,7 @@
 ---
 title: AgentCut privacy policy
 url: https://getagentcut.com/privacy
-description: What data the AgentCut app and the getagentcut.com website collect, and what they do not.
+description: What the AgentCut app and getagentcut.com collect, and what they do not. Recordings stay local, typed text is never stored and the API is localhost-only.
 updated: 2026-12-01
 ---
 
@@ -22,7 +22,7 @@ AgentCut is built to keep your recordings on your own computer. This page covers
 
 ## This website
 
-- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no analytics or advertising scripts.
+- getagentcut.com is a static site hosted on Cloudflare Pages. It sets no cookies and runs no advertising scripts. It uses Cloudflare Web Analytics, which counts page views without cookies and without tracking you across sites.
 - Cloudflare processes standard request data (such as IP address, user agent and requested URL) to deliver and protect the site, under Cloudflare's privacy policy.
 - Fonts are loaded from Google Fonts, so Google receives your IP address and user agent when the page loads.
 - Downloads are served by GitHub Releases, under GitHub's privacy statement.
