@@ -25,6 +25,11 @@ public sealed class ApiRouter(Engine engine)
         }
     }
 
+    static void ValidId(string id)
+    {
+        if (!ProjectStore.IsValidId(id)) throw new AgentCutException("Invalid project id");
+    }
+
     static JsonNode? Obj<T>(T v) => Json.Node(v, Json.Api);
 
     static JsonObject Ok() => new() { ["ok"] = true };
@@ -104,6 +109,7 @@ public sealed class ApiRouter(Engine engine)
                 case ("POST", "/render"):
                 {
                     var r = Body<RenderRequest>(req);
+                    ValidId(r.ProjectId);
                     MockupKind? mockup = r.Mockup is { Length: > 0 } ms
                         ? MockupKinds.Parse(ms) ?? throw new AgentCutException($"Unknown mockup {ms}") : null;
                     AspectRatio? aspect = r.Aspect is { Length: > 0 } a ? AspectRatios.Parse(a) : null;
@@ -120,6 +126,7 @@ public sealed class ApiRouter(Engine engine)
                 case ("POST", "/guide"):
                 {
                     var r = Body<ProjectRequest>(req);
+                    ValidId(r.ProjectId);
                     var (md, html) = m.ExportGuide(r.ProjectId);
                     return HttpResponse.Json(new JsonObject { ["markdown"] = md, ["html"] = html });
                 }
@@ -131,6 +138,7 @@ public sealed class ApiRouter(Engine engine)
                 case ("POST", "/open"):
                 {
                     var r = Body<ProjectRequest>(req);
+                    ValidId(r.ProjectId);
                     if (m.Project(r.ProjectId) == null) return HttpResponse.Json(new JsonObject { ["error"] = "Project not found" }, 404);
                     m.Platform.Open(ProjectStore.Dir(r.ProjectId));
                     return HttpResponse.Json(Ok());
@@ -139,6 +147,7 @@ public sealed class ApiRouter(Engine engine)
             if (req.Method == "GET" && req.Path.StartsWith("/projects/", StringComparison.Ordinal))
             {
                 var id = req.Path["/projects/".Length..];
+                if (!ProjectStore.IsValidId(id)) return HttpResponse.Json(new JsonObject { ["error"] = "Invalid project id" }, 400);
                 var meta = m.Project(id);
                 if (meta == null) return HttpResponse.Json(new JsonObject { ["error"] = "Project not found" }, 404);
                 var steps = ProjectStore.TryLoad<List<Step>>(id, "steps.json") ?? [];
