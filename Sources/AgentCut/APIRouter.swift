@@ -93,6 +93,7 @@ enum APIRouter {
 
             case ("POST", "/render"):
                 let r = try body(req, RenderRequest.self)
+                try validID(r.projectId)
                 try m.startRender(projectID: r.projectId, templateID: r.template, mockup: r.mockup, aspect: r.aspect)
                 if r.wait ?? true {
                     let deadline = Date().addingTimeInterval(50)
@@ -106,6 +107,7 @@ enum APIRouter {
 
             case ("POST", "/guide"):
                 let r = try body(req, ProjectRequest.self)
+                try validID(r.projectId)
                 let (md, html) = try m.exportGuide(projectID: r.projectId)
                 return .json(["markdown": md.path, "html": html.path])
 
@@ -116,12 +118,15 @@ enum APIRouter {
 
             case ("POST", "/open"):
                 let r = try body(req, ProjectRequest.self)
+                try validID(r.projectId)
+                guard m.project(r.projectId) != nil else { return .json(["error": "Project not found"], status: 404) }
                 NSWorkspace.shared.open(ProjectStore.dir(r.projectId))
                 return .json(["ok": true])
 
             default:
                 if req.method == "GET", req.path.hasPrefix("/projects/") {
                     let id = String(req.path.dropFirst("/projects/".count))
+                    guard ProjectStore.isValidID(id) else { return .json(["error": "Invalid project id"], status: 400) }
                     guard let meta = m.project(id) else { return .json(["error": "Project not found"], status: 404) }
                     let steps = (try? ProjectStore.load([Step].self, id, "steps.json")) ?? []
                     var j = projectJSON(meta, steps: steps)
@@ -133,6 +138,10 @@ enum APIRouter {
         } catch {
             return .json(["error": error.localizedDescription], status: 400)
         }
+    }
+
+    static func validID(_ id: String) throws {
+        guard ProjectStore.isValidID(id) else { throw AgentCutError.message("Invalid project id") }
     }
 
     static var appVersion: String {

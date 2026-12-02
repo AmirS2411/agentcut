@@ -140,6 +140,12 @@ enum ProjectStore {
         return u
     }
 
+    /// A project id is a single folder name inside the recordings root: no separators, no "." or "..".
+    static func isValidID(_ id: String) -> Bool {
+        !id.isEmpty && id.count <= 120 && !id.hasPrefix(".")
+            && !id.contains(where: { $0 == "/" || $0 == "\\" || $0 == ":" || $0 == "\0" })
+    }
+
     static func dir(_ id: String) -> URL { root.appendingPathComponent(id, isDirectory: true) }
     static func rawVideo(_ id: String) -> URL { dir(id).appendingPathComponent("raw.mov") }
     static func file(_ id: String, _ name: String) -> URL { dir(id).appendingPathComponent(name) }
