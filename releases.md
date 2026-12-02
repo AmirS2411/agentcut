@@ -28,6 +28,8 @@ December 2, 2026 · Mac and Windows · Recommended for everyone
 - **Mac:** download the DMG, drag AgentCut to Applications and replace the old copy. Click Open Anyway once (System Settings > Privacy & Security), then grant Screen Recording and Accessibility one last time. If AgentCut still says "Permissions needed", click Reset in that banner, turn AgentCut on again, then Relaunch. The first time Claude or another agent calls AgentCut, click Allow.
 - **Windows:** run the new installer over the old one. Recordings and settings are kept.
 
+Advisories: [GHSA-mqw2-j22m-v5vj](https://github.com/AmirS2411/agentcut/security/advisories/GHSA-mqw2-j22m-v5vj) (medium, program approval) · [GHSA-2jm9-g45r-94x9](https://github.com/AmirS2411/agentcut/security/advisories/GHSA-2jm9-g45r-94x9) (low, crash fix)
+
 Details: [Mac release](https://github.com/AmirS2411/agentcut/releases/tag/v0.1.2) · [Windows release](https://github.com/AmirS2411/agentcut/releases/tag/windows-v0.1.2) · [Security policy](https://github.com/AmirS2411/agentcut/blob/main/SECURITY.md)
 
 ## 0.1.1: first public release
