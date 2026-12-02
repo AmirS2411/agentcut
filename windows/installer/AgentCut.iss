@@ -1,8 +1,8 @@
 ; AgentCut for Windows installer (Inno Setup 6). Built by .github/workflows/windows.yml.
-; iscc /DAppVersion=0.1.1 /DSourceDir=..\dist\AgentCut /DOutputDir=..\dist installer\AgentCut.iss
+; iscc /DAppVersion=0.1.2 /DSourceDir=..\dist\AgentCut /DOutputDir=..\dist installer\AgentCut.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\dist\AgentCut"
