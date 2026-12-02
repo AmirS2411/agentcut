@@ -148,6 +148,8 @@ Typical agent flow: `list_sources` → `start_recording` → (work, calling `add
 
 `127.0.0.1:7878`, localhost only. Every call needs the header `X-AgentCut-Token`; the token is in `~/Library/Application Support/AgentCut/api-token`. JSON in snake_case.
 
+On macOS the first call from a new program (Claude Code, Claude Desktop, curl, a script) shows an "Allow ... to control AgentCut?" prompt, because approved programs can record the screen, audio and microphone with AgentCut's permissions. Until the user allows it, calls return `403`. Approved programs are listed, and can be removed, in AgentCut > AI Agents.
+
 ```
 GET  /health    GET /status    GET /sources?kind=window    GET /templates
 GET  /projects  GET /projects/<id>

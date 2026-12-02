@@ -40,6 +40,9 @@ enum APIRouter {
         guard req.headers["x-agentcut-token"] == APIToken.value else {
             return .json(["error": "Missing or invalid X-AgentCut-Token header. The token is in \(APIToken.url.path)"], status: 401)
         }
+        if let refusal = await ClientGate.shared.check(clientPort: req.clientPort) {
+            return .json(["error": refusal], status: 403)
+        }
         let m = AppModel.shared
         do {
             switch (req.method, req.path) {

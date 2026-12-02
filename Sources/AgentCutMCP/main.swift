@@ -147,6 +147,7 @@ Workflow: agentcut_list_sources -> agentcut_start_recording (pick a template tha
 perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> \
 agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
 For browser tasks record the browser window, not the whole display. Keep steps short ("Click Save", "Enter your email").
+The first time a program uses AgentCut, the app asks the user to allow it. If a call fails with "not allowed to control AgentCut", ask the user to click Allow in the AgentCut prompt, then retry.
 """
 
 // MARK: - Tool calls
