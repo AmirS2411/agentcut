@@ -59,7 +59,97 @@ public partial class MainWindow : Window
         FolderBox.Text = ProjectStore.Root;
         FillAgents();
         Refresh();
+        InitUpdates();
     }
+
+    // Settings: updates
+
+    AppRelease? _latest;
+    bool _checking;
+    readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
+
+    void InitUpdates()
+    {
+        UpdateVersionText.Text = $"Version {App.Version}";
+        AutoUpdateBox.IsChecked = Settings.Current.AutoCheckUpdates;
+        if (Settings.Current.LastUpdateCheck is { } last)
+            UpdateStatusText.Text = $"Last checked {last.ToLocalTime():MMM d, HH:mm}";
+        _updateTimer.Tick += (_, _) => CheckIfDue();
+        _updateTimer.Start();
+        Dispatcher.BeginInvoke(CheckIfDue, DispatcherPriority.ApplicationIdle);
+    }
+
+    void CheckIfDue()
+    {
+        if (UpdateChecker.IsDue(Settings.Current)) _ = CheckForUpdatesAsync(announce: true);
+    }
+
+    /// <summary>Checks GitHub. announce: offer the download in a dialog when a newer version exists (never during a recording).</summary>
+    public async Task CheckForUpdatesAsync(bool announce, bool reportUpToDate = false)
+    {
+        if (_checking) return;
+        _checking = true;
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = "Checking…";
+        try
+        {
+            _latest = await UpdateChecker.FetchLatestAsync();
+            var s = Settings.Current;
+            s.LastUpdateCheck = DateTime.UtcNow;
+            s.Save();
+            if (_latest != null && UpdateChecker.IsNewer(_latest.Version, App.Version))
+            {
+                UpdateStatusText.Text = $"AgentCut {_latest.Version} is available.";
+                DownloadUpdateButton.Content = $"Download AgentCut {_latest.Version}";
+                UpdateActions.Visibility = Visibility.Visible;
+                if (announce && !App.Engine.IsRecording && !App.Engine.IsFinishing)
+                {
+                    var r = MessageBox.Show(this,
+                        $"AgentCut {_latest.Version} is available. You have {App.Version}.\n\nDownload the installer now? Run it to update; your recordings and settings are kept.",
+                        "Update available", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                    if (r == MessageBoxResult.Yes) DownloadUpdate_Click(this, new RoutedEventArgs());
+                }
+            }
+            else
+            {
+                UpdateStatusText.Text = "AgentCut is up to date.";
+                UpdateActions.Visibility = Visibility.Collapsed;
+                if (reportUpToDate) MessageBox.Show(this, $"You have the latest version, {App.Version}.", "AgentCut is up to date");
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText.Text = ex is AgentCutException ? ex.Message : "Could not reach GitHub. Check your connection and try again.";
+            if (reportUpToDate) MessageBox.Show(this, UpdateStatusText.Text, "Could not check for updates");
+        }
+        finally
+        {
+            _checking = false;
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
+    /// <summary>Tray menu entry: show Settings and check now.</summary>
+    public void ShowUpdates()
+    {
+        Nav.SelectedIndex = 4;
+        _ = CheckForUpdatesAsync(announce: true, reportUpToDate: true);
+    }
+
+    void AutoUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        var s = Settings.Current;
+        s.AutoCheckUpdates = AutoUpdateBox.IsChecked == true;
+        s.Save();
+    }
+
+    void CheckUpdates_Click(object sender, RoutedEventArgs e) => _ = CheckForUpdatesAsync(announce: false);
+
+    void DownloadUpdate_Click(object sender, RoutedEventArgs e) =>
+        App.Platform.Open(_latest?.DownloadUrl ?? _latest?.PageUrl ?? UpdateChecker.ReleasesPage);
+
+    void ReleaseNotes_Click(object sender, RoutedEventArgs e) =>
+        App.Platform.Open(_latest?.PageUrl ?? UpdateChecker.ReleasesPage);
 
     protected override void OnClosing(CancelEventArgs e)
     {
@@ -99,6 +189,7 @@ public partial class MainWindow : Window
         RecordingsPane.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
         TemplatesPane.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
         AgentsPane.Visibility = i == 3 ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPane.Visibility = i == 4 ? Visibility.Visible : Visibility.Collapsed;
         if (i == 1) { App.Engine.RefreshProjects(); RefreshProjects(); }
         if (i == 2) FillTemplateList();
     }

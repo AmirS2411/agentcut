@@ -14,6 +14,15 @@ struct AgentCutApp: App {
                 .frame(minWidth: 960, minHeight: 640)
         }
         .windowToolbarStyle(.unified)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { UpdateChecker.shared.checkFromMenu() }
+            }
+        }
+
+        Settings {
+            SettingsView()
+        }
 
         MenuBarExtra {
             MenuContent().environmentObject(model)
@@ -29,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DeviceScreens.enable()
         ControlServer.shared.start()
         Task { await ClientGate.shared.loadIfNeeded() }
+        UpdateChecker.shared.start()
         HotKeys.shared.install()
         // ⌃⌥⌘R start/stop, ⌃⌥⌘S add step
         let mods = UInt32(controlKey | optionKey | cmdKey)
@@ -156,6 +166,9 @@ struct MenuContent: View {
             NSApp.activate()
         }
         Button("Open Recordings Folder") { NSWorkspace.shared.open(ProjectStore.root) }
+        Divider()
+        Button("Check for Updates…") { UpdateChecker.shared.checkFromMenu() }
+        SettingsLink { Text("Settings…") }
         Divider()
         Button("Quit AgentCut") { NSApp.terminate(nil) }
     }

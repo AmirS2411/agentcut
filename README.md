@@ -143,6 +143,7 @@ Typical agent flow: `list_sources` → `start_recording` → (work, calling `add
 - `⌃⌥⌘R` starts and stops from anywhere. `⌃⌥⌘S` adds a step for whatever is under the cursor.
 - A floating HUD (hidden from the recording) shows the time, step count, Step and Stop.
 - Recordings tab: re-render any take with another template, frame or aspect ratio, play the raw take or export the guide.
+- Updates: AgentCut checks GitHub for a new release once a day and offers the download (turn it off in Settings). Check any time with **Check for Updates…** in the app menu or menu bar (Mac) or Settings and the tray menu (Windows).
 
 ## Local HTTP API
 
