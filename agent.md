@@ -57,7 +57,7 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 ## Authentication
 
 - MCP: none; the server reads the local token itself.
-- HTTP API: header `X-AgentCut-Token`; token file `~/Library/Application Support/AgentCut/api-token` (Mac) or `%APPDATA%\AgentCut\api-token` (Windows). `/health` is open.
+- HTTP API: header `X-AgentCut-Token`; token file `~/Library/Application Support/AgentCut/api-token` (Mac) or `%APPDATA%\AgentCut\api-token` (Windows). `/health` is open. On macOS (0.1.2+), the first call from a new program shows an "Allow ... to control AgentCut?" prompt in the app; until the user allows it, calls return `403` with a message to relay. Approved programs are listed, and can be removed, in AgentCut > AI Agents.
 - No hosted API, no API keys, no rate limits.
 
 ## Pricing

@@ -47,7 +47,7 @@ def footer_html():
 <p>Free, open-source screen recorder that AI agents drive. One take gives you a finished video and a step-by-step guide.</p></div>
 <div><h2>Guides</h2><ul>{guides}</ul></div>
 <div><h2>Compare</h2><ul>{compare}<li><a href="/blog">All articles</a></li></ul></div>
-<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="{GH}/releases">Releases</a></li><li><a href="{GH}">GitHub</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="/releases">Releases</a></li><li><a href="{GH}">GitHub</a></li></ul></div>
 <div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="{GH}/blob/main/LICENSE">MIT License</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
 </div>
 <div class="fl"><span>Created by Amir Shneider. All Rights Reserved ©</span><span>Recordings stay on your computer.</span></div>

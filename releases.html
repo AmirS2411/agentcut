@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentCut releases and changelog</title>
+<meta name="description" content="What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.2, a security update with update checking.">
+<link rel="canonical" href="https://getagentcut.com/releases">
+<link rel="alternate" type="text/markdown" href="/releases.md">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentCut">
+<meta property="og:title" content="AgentCut releases and changelog">
+<meta property="og:description" content="What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.2, a security update with update checking.">
+<meta property="og:url" content="https://getagentcut.com/releases">
+<meta property="og:image" content="https://getagentcut.com/assets/og-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebPage", "name": "AgentCut releases and changelog", "url": "https://getagentcut.com/releases", "description": "What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.2, a security update with update checking.", "isPartOf": {"@type": "WebSite", "name": "AgentCut", "url": "https://getagentcut.com/"}, "about": {"@type": "SoftwareApplication", "name": "AgentCut", "softwareVersion": "0.1.2", "url": "https://getagentcut.com/"}, "dateModified": "2026-12-02"}
+</script>
+<style>:root{--blue:#0A6CFF;--blue-l:#E9F2FF;--ink:#0D1530;--muted:#66708A;--line:#E8EDF6;--soft:#F6F9FF;--red:#FF4545;--gold:#FFB020;--r:24px;--sh:0 30px 80px -30px rgba(13,21,48,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.logo img{width:36px}
+.nl{display:flex;gap:28px;font-size:15px;color:var(--muted);align-items:center}
+.nl a:hover,.nl a[aria-current]{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;font-weight:600;padding:10px 18px;border-radius:11px;font-size:14px}
+main.doc{max-width:780px;margin:0 auto;padding:64px 24px 40px}
+.doc h1{font-size:clamp(34px,4.4vw,48px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin-bottom:22px}
+.doc h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:44px 0 14px}
+.doc h3{font-size:19px;font-weight:600;margin:28px 0 10px}
+.doc p,.doc li{font-size:16.5px;color:#2B3450}
+.doc p{margin:0 0 16px}
+.doc ul,.doc ol{margin:0 0 18px 22px}
+.doc li{margin:6px 0}
+.doc a{color:var(--blue)}
+.doc a:hover{text-decoration:underline}
+.doc code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.doc pre{background:#0D1530;color:#E8EDF6;border-radius:14px;padding:18px 20px;overflow-x:auto;margin:0 0 20px}
+.doc pre code{background:none;border:0;padding:0;color:inherit;font-size:13px;line-height:1.6}
+.doc table{width:100%;border-collapse:collapse;margin:0 0 22px;font-size:15px}
+.doc th,.doc td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc th{font-weight:600;background:var(--soft)}
+.doc .meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+@media(max-width:760px){.nl a.hide,.nl a[href="/developers"]{display:none}.nl{gap:16px}.logo{font-size:18px}}
+
+img[width][height]{height:auto}
+footer.sf{border-top:1px solid var(--line);padding:48px 0 56px;margin-top:40px}
+footer.sf .wrap{display:block;font-size:14px;color:var(--muted)}
+footer.sf .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px}
+footer.sf .fb p{margin:12px 0 0;max-width:260px;line-height:1.6;font-size:14px;color:var(--muted)}
+footer.sf h2{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin:4px 0 12px}
+footer.sf ul{list-style:none;margin:0;padding:0}
+footer.sf li{margin:0 0 9px;font-size:14px;color:var(--muted)}
+footer.sf a:hover{color:var(--ink)}
+footer.sf .fl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);margin-top:36px;padding-top:22px;font-size:13px}
+@media(max-width:860px){footer.sf .fg{grid-template-columns:1fr 1fr;gap:28px 20px}footer.sf .fb{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a href="/" class="logo"><img src="/assets/icon.png" alt="" width="36" height="36">AgentCut</a>
+<nav class="nl" aria-label="Main"><a href="/blog">Blog</a><a href="/developers">Developers</a><a href="/about" class="hide">About</a><a href="https://github.com/AmirS2411/agentcut" class="hide">GitHub</a><a class="btn" href="/#download">Download</a></nav>
+</div></header>
+<main class="doc">
+<h1>AgentCut releases</h1>
+<p>Download the latest version: <a href="https://getagentcut.com/download/mac">Mac</a> (macOS 15+, Apple Silicon and Intel) or <a href="https://getagentcut.com/download/windows">Windows</a> (Windows 10 2004+, x64, preview). Every build is made by GitHub Actions and published on <a href="https://github.com/AmirS2411/agentcut/releases">GitHub Releases</a> with SHA-256 checksums. From 0.1.2 on, AgentCut checks for new versions once a day and offers the download (Settings &gt; Check for Updates).</p>
+<h2>0.1.2: security update</h2>
+<p>December 2, 2026 · Mac and Windows · Recommended for everyone</p>
+<h3>Security</h3>
+<ul>
+<li><strong>Approval for programs that control AgentCut (Mac).</strong> AgentCut holds the Screen Recording, Microphone and Accessibility permissions. Before 0.1.2, another program running on your Mac could use them through AgentCut's local agent API without asking you. Now each new program needs your approval once: AgentCut shows "Allow ... to control AgentCut?". Approved programs are listed, and can be removed, in AgentCut &gt; AI Agents. Approvals are signed with a key in your keychain, so a program cannot approve itself.</li>
+<li><strong>Crash fix.</strong> A malformed request to the local API could close the Mac app and stop a recording. Both apps now reject such requests.</li>
+<li><strong>Hardening.</strong> The agent API only ever listens on 127.0.0.1, and project ids sent to the API are validated on both platforms.</li>
+</ul>
+<h3>New</h3>
+<ul>
+<li><strong>Check for updates</strong> on Mac (AgentCut &gt; Settings…, the app menu and the menu bar) and Windows (Settings pane and tray menu), with an optional daily automatic check. AgentCut only asks GitHub for the latest release; nothing installs without you.</li>
+<li><strong>Mac permissions now survive updates.</strong> Releases share one code signature, so Screen Recording and Accessibility carry over to future versions. The "Permissions needed" banner adds Reset and Relaunch for stuck permissions.</li>
+</ul>
+<h3>Updating from 0.1.1</h3>
+<ul>
+<li><strong>Mac:</strong> download the DMG, drag AgentCut to Applications and replace the old copy. Click Open Anyway once (System Settings &gt; Privacy &amp; Security), then grant Screen Recording and Accessibility one last time. If AgentCut still says "Permissions needed", click Reset in that banner, turn AgentCut on again, then Relaunch. The first time Claude or another agent calls AgentCut, click Allow.</li>
+<li><strong>Windows:</strong> run the new installer over the old one. Recordings and settings are kept.</li>
+</ul>
+<p>Details: <a href="https://github.com/AmirS2411/agentcut/releases/tag/v0.1.2">Mac release</a> · <a href="https://github.com/AmirS2411/agentcut/releases/tag/windows-v0.1.2">Windows release</a> · <a href="https://github.com/AmirS2411/agentcut/blob/main/SECURITY.md">Security policy</a></p>
+<h2>0.1.1: first public release</h2>
+<p>December 1, 2026 · Mac, with a Windows preview the same day</p>
+<ul>
+<li>Native screen recorder that AI agents control over MCP (13 tools) or a local HTTP API.</li>
+<li>One take gives a polished MP4 (auto-zoom, click ripples, step captions, keystroke pills, device mockups) and a step-by-step guide (annotated PNGs, Markdown and HTML).</li>
+<li>10 built-in templates plus custom JSON templates; re-render any take in 16:9, 9:16 or 1:1.</li>
+<li>Browser recordings cropped to the web page. Typed text is never stored; recordings stay on your computer.</li>
+</ul>
+<p>Details: <a href="https://github.com/AmirS2411/agentcut/releases/tag/v0.1.1">Mac release</a> · <a href="https://github.com/AmirS2411/agentcut/releases/tag/windows-v0.1.1">Windows release</a></p>
+<h2>Reporting a security issue</h2>
+<p>Use <strong>Security &gt; Report a vulnerability</strong> on the <a href="https://github.com/AmirS2411/agentcut/security">GitHub repository</a> or email amirshn@gmail.com. Please do not open a public issue.</p>
+</main>
+<footer class="sf"><div class="wrap">
+<div class="fg">
+<div class="fb"><a href="/" class="logo" style="font-size:16px"><img src="/assets/icon.png" alt="" width="26" height="26" style="width:26px">AgentCut</a>
+<p>Free, open-source screen recorder that AI agents drive. One take gives you a finished video and a step-by-step guide.</p></div>
+<div><h2>Guides</h2><ul><li><a href="/blog/ai-step-by-step-guide-generator">AI step-by-step guide generator</a></li><li><a href="/blog/record-demo-video-with-claude-code">Record a demo with Claude Code</a></li><li><a href="/blog/mcp-screen-recorder">MCP screen recorder</a></li><li><a href="/blog/bug-report-screen-recording">Bug report screen recording</a></li></ul></div>
+<div><h2>Compare</h2><ul><li><a href="/blog/screen-studio-alternative">Screen Studio alternative</a></li><li><a href="/blog/agentcut-vs-cap">AgentCut vs Cap</a></li><li><a href="/blog">All articles</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="/releases">Releases</a></li><li><a href="https://github.com/AmirS2411/agentcut">GitHub</a></li></ul></div>
+<div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://github.com/AmirS2411/agentcut/blob/main/LICENSE">MIT License</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+</div>
+<div class="fl"><span>Created by Amir Shneider. All Rights Reserved ©</span><span>Recordings stay on your computer.</span></div>
+</div></footer>
+</body>
+</html>

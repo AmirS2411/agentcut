@@ -170,7 +170,7 @@ claude mcp add agentcut -s user -- &quot;$env:LOCALAPPDATA\Programs\AgentCut\age
 <li>Base URL: <code>http://127.0.0.1:7878</code> (localhost only; override the port with <code>AGENTCUT_PORT</code>)</li>
 <li>OpenAPI 3.1 spec: <a href="https://getagentcut.com/openapi.json">getagentcut.com/openapi.json</a></li>
 <li>MCP server card: <a href="https://getagentcut.com/.well-known/mcp/server-card.json">getagentcut.com/.well-known/mcp/server-card.json</a></li>
-<li>Authentication: header <code>X-AgentCut-Token</code>. The token is in <code>~/Library/Application Support/AgentCut/api-token</code> (Mac) or <code>%APPDATA%\AgentCut\api-token</code> (Windows). <code>/health</code> needs no token.</li>
+<li>Authentication: header <code>X-AgentCut-Token</code>. The token is in <code>~/Library/Application Support/AgentCut/api-token</code> (Mac) or <code>%APPDATA%\AgentCut\api-token</code> (Windows). <code>/health</code> needs no token. On macOS (0.1.2+), the first call from a new program shows an &ldquo;Allow &hellip; to control AgentCut?&rdquo; prompt in the app; until the user allows it, calls return <code>403</code> with a message to relay. Approved programs are listed, and can be removed, in AgentCut &gt; AI Agents.</li>
 </ul>
 <pre><code>GET  /health
 GET  /status
@@ -223,7 +223,7 @@ curl -s -X POST 127.0.0.1:7878/record/stop -H &quot;X-AgentCut-Token: $TOKEN&quo
 <p>Free, open-source screen recorder that AI agents drive. One take gives you a finished video and a step-by-step guide.</p></div>
 <div><h2>Guides</h2><ul><li><a href="/blog/ai-step-by-step-guide-generator">AI step-by-step guide generator</a></li><li><a href="/blog/record-demo-video-with-claude-code">Record a demo with Claude Code</a></li><li><a href="/blog/mcp-screen-recorder">MCP screen recorder</a></li><li><a href="/blog/bug-report-screen-recording">Bug report screen recording</a></li></ul></div>
 <div><h2>Compare</h2><ul><li><a href="/blog/screen-studio-alternative">Screen Studio alternative</a></li><li><a href="/blog/agentcut-vs-cap">AgentCut vs Cap</a></li><li><a href="/blog">All articles</a></li></ul></div>
-<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="https://github.com/AmirS2411/agentcut/releases">Releases</a></li><li><a href="https://github.com/AmirS2411/agentcut">GitHub</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a href="/download/mac">Download for Mac</a></li><li><a href="/download/windows">Download for Windows</a></li><li><a href="/developers">Developers</a></li><li><a href="/releases">Releases</a></li><li><a href="https://github.com/AmirS2411/agentcut">GitHub</a></li></ul></div>
 <div><h2>Company</h2><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://github.com/AmirS2411/agentcut/blob/main/LICENSE">MIT License</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
 </div>
 <div class="fl"><span>Created by Amir Shneider. All Rights Reserved ©</span><span>Recordings stay on your computer.</span></div>

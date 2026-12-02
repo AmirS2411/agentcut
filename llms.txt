@@ -52,6 +52,7 @@ Without MCP, use the local HTTP API at http://127.0.0.1:7878 with the `X-AgentCu
 ## Company
 
 - [About](https://getagentcut.com/about.md): who builds AgentCut and how the project is run
+- [Releases](https://getagentcut.com/releases.md): changelog and security updates (latest 0.1.2, security update)
 - [Contact](https://getagentcut.com/contact.md): bugs, questions, security reports
 - [Privacy](https://getagentcut.com/privacy.md): no telemetry, recordings stay local
 

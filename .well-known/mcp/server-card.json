@@ -2,7 +2,7 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
  "name": "io.github.AmirS2411/agentcut",
  "title": "AgentCut",
- "version": "0.1.1",
+ "version": "0.1.2",
  "description": "Screen recorder for AI agents: record a desktop task, narrate steps, get a polished video and a step-by-step guide.",
  "websiteUrl": "https://getagentcut.com/",
  "documentation": "https://getagentcut.com/developers",

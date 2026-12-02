@@ -64,7 +64,7 @@ Coordinates are normalized 0 to 1, top-left origin, relative to the recorded are
 - Base URL: `http://127.0.0.1:7878` (localhost only; override the port with `AGENTCUT_PORT`)
 - OpenAPI 3.1 spec: https://getagentcut.com/openapi.json
 - MCP server card: https://getagentcut.com/.well-known/mcp/server-card.json
-- Authentication: header `X-AgentCut-Token`. The token is in `~/Library/Application Support/AgentCut/api-token` (Mac) or `%APPDATA%\AgentCut\api-token` (Windows). `/health` needs no token.
+- Authentication: header `X-AgentCut-Token`. The token is in `~/Library/Application Support/AgentCut/api-token` (Mac) or `%APPDATA%\AgentCut\api-token` (Windows). `/health` needs no token. On macOS (0.1.2+), the first call from a new program shows an "Allow ... to control AgentCut?" prompt in the app; until the user allows it, calls return `403` with a message to relay. Approved programs are listed, and can be removed, in AgentCut > AI Agents.
 
 ```
 GET  /health

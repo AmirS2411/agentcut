@@ -2,9 +2,9 @@
  "openapi": "3.1.0",
  "info": {
   "title": "AgentCut local HTTP API",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "summary": "Control the AgentCut screen recorder running on your own computer.",
-  "description": "The API is served by the AgentCut desktop app on 127.0.0.1 only. It is not a hosted service. The token is in ~/Library/Application Support/AgentCut/api-token (Mac) or %APPDATA%\\AgentCut\\api-token (Windows). For MCP clients, use the agentcut-mcp server instead. Docs: https://getagentcut.com/developers",
+  "description": "The API is served by the AgentCut desktop app on 127.0.0.1 only. It is not a hosted service. The token is in ~/Library/Application Support/AgentCut/api-token (Mac) or %APPDATA%\\AgentCut\\api-token (Windows). For MCP clients, use the agentcut-mcp server instead. Docs: https://getagentcut.com/developers. On macOS (0.1.2+) each new calling program must be approved once by the user in the app; until then calls return 403.",
   "license": {
    "name": "MIT",
    "identifier": "MIT"
@@ -79,6 +79,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "description": "Returns app name and version.",
@@ -109,6 +119,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "operationId": "get_status"
@@ -130,6 +150,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -181,6 +211,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "operationId": "get_templates"
@@ -209,6 +249,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "operationId": "get_projects"
@@ -230,6 +280,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -268,6 +328,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -369,6 +439,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "operationId": "post_record_stop"
@@ -390,6 +470,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -456,6 +546,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "requestBody": {
@@ -492,6 +592,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -549,6 +659,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -626,6 +746,16 @@
         }
        }
       }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "requestBody": {
@@ -662,6 +792,16 @@
      },
      "401": {
       "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
       "content": {
        "application/json": {
         "schema": {

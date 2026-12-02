@@ -9,6 +9,7 @@ const MD_FOR_PATH = {
   "/": "/index.md",
   "/index.html": "/index.md",
   "/about": "/about.md",
+  "/releases": "/releases.md",
   "/contact": "/contact.md",
   "/privacy": "/privacy.md",
   "/developers": "/developers.md",
