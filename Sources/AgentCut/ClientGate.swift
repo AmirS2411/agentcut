@@ -111,14 +111,30 @@ enum ClientResolver {
     ]
     static let interpreters: Set<String> = ["node", "bun", "deno", "ruby", "perl", "php", "osascript", "uv", "uvx"]
 
+    /// Case-insensitive: /usr/bin/python3 runs Xcode's ".../Python.app/Contents/MacOS/Python".
     static func isInterpreter(_ name: String) -> Bool {
-        interpreters.contains(name) || name.hasPrefix("python")
+        let n = name.lowercased()
+        return interpreters.contains(n) || n.hasPrefix("python") || n.hasPrefix("node") || n.hasPrefix("ruby")
+    }
+
+    /// Flags that run inline code, so there is no script file to name the client by.
+    static let inlineCodeFlags: Set<String> = ["-e", "-c", "-p", "--eval", "--print", "-m"]
+
+    /// The script an interpreter runs, or nil for inline code / REPL.
+    static func script(_ args: [String]) -> String? {
+        var it = args.dropFirst().makeIterator()
+        while let a = it.next() {
+            if inlineCodeFlags.contains(a) { return a == "-m" ? it.next().map { "-m " + $0 } : nil }
+            if a.hasPrefix("-") { continue }
+            return a
+        }
+        return nil
     }
 
     static func displayName(_ path: String) -> String {
-        if let r = path.range(of: ".app/") {
-            return ((String(path[..<r.lowerBound]) + ".app") as NSString).lastPathComponent
-                .replacingOccurrences(of: ".app", with: "")
+        // Innermost bundle: ".../Xcode.app/.../Python.app/Contents/MacOS/Python" is "Python".
+        if let r = path.range(of: ".app/", options: .backwards) {
+            return ((String(path[..<r.lowerBound])) as NSString).lastPathComponent
         }
         return (path as NSString).lastPathComponent
     }
@@ -133,8 +149,7 @@ enum ClientResolver {
             if !passThrough.contains(base) {
                 var key = path
                 var name = displayName(path)
-                if isInterpreter(base),
-                   let script = ProcDetails.arguments(pid).dropFirst().first(where: { !$0.hasPrefix("-") }) {
+                if isInterpreter(base), let script = script(ProcDetails.arguments(pid)) {
                     key += "\u{1F}" + script
                     name += " " + (script as NSString).lastPathComponent
                     chain[chain.count - 1] = path + " " + script
