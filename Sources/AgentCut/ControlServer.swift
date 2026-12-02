@@ -25,6 +25,8 @@ struct HTTPRequest {
     var query: [String: String]
     var headers: [String: String]
     var body: Data
+    /// Source port of the TCP connection, used to identify the calling program (ClientGate).
+    var clientPort: UInt16 = 0
 
     /// True when the head is complete but unusable (bad Content-Length), so the caller can drop the connection.
     static func isInvalid(_ data: Data) -> Bool {
@@ -81,7 +83,7 @@ struct HTTPResponse {
     }
 
     var data: Data {
-        let reasons = [200: "OK", 400: "Bad Request", 401: "Unauthorized", 404: "Not Found", 409: "Conflict", 500: "Internal Server Error"]
+        let reasons = [200: "OK", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 409: "Conflict", 500: "Internal Server Error"]
         let head = "HTTP/1.1 \(status) \(reasons[status] ?? "OK")\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         var d = Data(head.utf8)
         d.append(body)
@@ -146,7 +148,8 @@ final class ControlServer {
         c.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, done, error in
             var buf = buffer
             if let d = data { buf.append(d) }
-            if let req = HTTPRequest.parse(buf) {
+            if var req = HTTPRequest.parse(buf) {
+                if case .hostPort(_, let port) = c.endpoint { req.clientPort = port.rawValue }
                 Task {
                     let resp = await APIRouter.handle(req)
                     c.send(content: resp.data, completion: .contentProcessed { _ in c.cancel() })

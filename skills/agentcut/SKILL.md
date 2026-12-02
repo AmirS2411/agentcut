@@ -28,6 +28,8 @@ On Windows the app installs to `%LOCALAPPDATA%\Programs\AgentCut` (tools and arg
 
 1. `agentcut_status`. If permissions are false, call `agentcut_request_permissions` and ask the user to approve
    AgentCut in System Settings, then relaunch it.
+   On a Mac, the first call from a new program shows an "Allow ... to control AgentCut?" prompt. If a call
+   fails with "not allowed to control AgentCut", ask the user to click Allow, then retry.
 2. `agentcut_list_sources` and choose the narrowest source:
    - Browser work: `source_kind: "window"`, `source_id: "Google Chrome"` (or the window id).
    - Native app: `window` or `app` with the bundle id.

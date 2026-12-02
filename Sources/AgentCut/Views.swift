@@ -451,6 +451,8 @@ struct TemplatesView: View {
 // MARK: - AI agents
 
 struct AgentsView: View {
+    @ObservedObject private var gate = ClientGate.shared
+
     private var mcpPath: String {
         Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/agentcut-mcp").path
     }
@@ -477,6 +479,30 @@ struct AgentsView: View {
         """
     }
 
+    private var approvedPrograms: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Approved programs").font(.headline).padding(.top, 8)
+            Text("AgentCut asks once before a new program can use the agent API, because approved programs can record your screen, audio and microphone through AgentCut.")
+                .font(.callout).foregroundStyle(.secondary)
+            if gate.clients.isEmpty {
+                Text("None yet.").font(.callout).foregroundStyle(.secondary)
+            }
+            ForEach(gate.clients) { c in
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(c.name)
+                        Text(c.displayKey).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
+                    Spacer()
+                    Button("Remove") { gate.remove(c.key) }
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+            }
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -488,6 +514,7 @@ struct AgentsView: View {
                 CodeBox(title: "Local HTTP API", code: curlExample)
                 Text("Typical agent flow: agentcut_list_sources → agentcut_start_recording → (agent works, calling agentcut_add_step before each action) → agentcut_stop_recording → agentcut_render.")
                     .font(.callout)
+                approvedPrograms
             }
             .padding(28)
         }

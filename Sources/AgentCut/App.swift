@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         DeviceScreens.enable()
         ControlServer.shared.start()
+        Task { await ClientGate.shared.loadIfNeeded() }
         HotKeys.shared.install()
         // ⌃⌥⌘R start/stop, ⌃⌥⌘S add step
         let mods = UInt32(controlKey | optionKey | cmdKey)
