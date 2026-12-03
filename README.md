@@ -128,7 +128,7 @@ An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SK
 | `agentcut_list_sources` | Displays, windows, apps and devices |
 | `agentcut_list_templates` | Built-in and custom templates |
 | `agentcut_ask_options` | Ask the user for use case, output, format, frame and audio (the Record screen's choices) as structured questions in Claude |
-| `agentcut_start_recording` | Start with a source, template, mode (`video`, `guide`, `both`) and title |
+| `agentcut_start_recording` | Start with a source, template, mode (`video`, `steps`, `both`) and title |
 | `agentcut_add_step` | Narrate the next action; optional `x`/`y` (0 to 1) to point the camera |
 | `agentcut_add_marker` | Drop a labelled marker on the timeline |
 | `agentcut_focus` | Hold the camera on a point for a few seconds |

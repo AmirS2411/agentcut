@@ -38,7 +38,7 @@ public sealed class ApiRouter(Engine engine)
     {
         if (req.Path == "/health")
             return HttpResponse.Json(new JsonObject { ["ok"] = true, ["app"] = "AgentCut", ["version"] = engine.Version, ["platform"] = engine.Platform.OsName });
-        if (req.Headers.GetValueOrDefault("x-agentcut-token") != ApiToken.Value)
+        if (!ApiToken.Matches(req.Headers.GetValueOrDefault("x-agentcut-token")))
             return HttpResponse.Json(new JsonObject { ["error"] = $"Missing or invalid X-AgentCut-Token header. The token is in {ApiToken.FilePath}" }, 401);
         var m = engine;
         try

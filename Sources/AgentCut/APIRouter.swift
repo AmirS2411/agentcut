@@ -38,7 +38,7 @@ enum APIRouter {
 
     static func handle(_ req: HTTPRequest) async -> HTTPResponse {
         if req.path == "/health" { return .json(["ok": true, "app": "AgentCut", "version": appVersion]) }
-        guard req.headers["x-agentcut-token"] == APIToken.value else {
+        guard APIToken.matches(req.headers["x-agentcut-token"]) else {
             return .json(["error": "Missing or invalid X-AgentCut-Token header. The token is in \(APIToken.url.path)"], status: 401)
         }
         if let refusal = await ClientGate.shared.check(clientPort: req.clientPort) {
