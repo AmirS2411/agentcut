@@ -318,4 +318,7 @@ async function handle(request, env) {
     (R / "_worker.js").write_text(w)
 else:
     (R / "_worker.js").write_text(w)
+# ---------- header hamburger menu (replaces the Download button; see tools/add-menu.py) ----------
+import subprocess
+subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("add-menu.py")), str(R)], check=True)
 print("built", len(posts), "posts")
