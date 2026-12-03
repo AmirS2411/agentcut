@@ -1,14 +1,14 @@
 ---
 title: AgentCut for developers and AI agents
 url: https://getagentcut.com/developers
-description: Set up AgentCut with Claude Code or any MCP client. Quickstart, the 13 MCP tools, the local HTTP API, command line options and template fields.
+description: Set up AgentCut with Claude Code or any MCP client. Quickstart, the 14 MCP tools, the local HTTP API, command line options and template fields.
 ---
 
 # AgentCut for developers and AI agents
 
 AgentCut has two programmatic interfaces, and both run on your own computer:
 
-1. **MCP server** (`agentcut-mcp`): a stdio Model Context Protocol server with 13 `agentcut_*` tools. Use it from Claude Code, Claude Desktop or any MCP client.
+1. **MCP server** (`agentcut-mcp`): a stdio Model Context Protocol server with 14 `agentcut_*` tools. Use it from Claude Code, Claude Desktop or any MCP client.
 2. **Local HTTP API**: `http://127.0.0.1:7878`, JSON in snake_case, token-protected. Use it from scripts, CI jobs or agents without MCP.
 
 There is no hosted cloud API, no API key to request and no rate limit: the API is the app running on your machine. Source: https://github.com/AmirS2411/agentcut
@@ -53,11 +53,20 @@ Then ask your agent: "Record a walkthrough of creating a new project in our app,
 | `agentcut_export_guide` | Write `guide.md` and `guide.html` |
 | `agentcut_list_projects` | List takes |
 | `agentcut_get_project` | One take with its render status |
+| `agentcut_dismiss_popups` | Close cookie banners (rejects optional cookies), promo popups and browser bubbles; returns a `page_script` to run in the page |
 | `agentcut_request_permissions` | Trigger the macOS permission prompts |
 
 Typical flow: `agentcut_status` → `agentcut_list_sources` → `agentcut_start_recording` → (call `agentcut_add_step` before each action, pause about 1 second between actions) → `agentcut_stop_recording` → `agentcut_render` or poll `agentcut_get_project` until the render is `done`.
 
 Coordinates are normalized 0 to 1, top-left origin, relative to the recorded area. Browser automation over the Chrome DevTools Protocol does not move the real cursor, so agents driving a browser should pass `x`/`y` with each step.
+
+### Browser recordings
+
+- Drive the browser with **Playwright MCP** and record the Playwright window (pick it in `agentcut_list_sources` by its page title). Use the Claude in Chrome extension only as a fallback: it draws its own indicators and permission popups on the page, and they end up in the video.
+- Playwright must run headed. A headless browser has no window to record: if `agentcut_list_sources` shows no window for the page, relaunch Playwright without `--headless`.
+- AgentCut closes clutter by itself (Mac, needs Accessibility): cookie and consent banners (most private choice: reject or necessary only), newsletter, discount and get-the-app popups, and browser bubbles such as "Restore pages?" and "Chrome is being controlled by automated test software". It runs before the first frame and every 1.5 seconds during the take. Turn it off with `dismiss_popups: false`, or set `cookies: "accept"`.
+- `agentcut_dismiss_popups` runs the same cleanup on demand and returns `page_script` for Playwright `browser_evaluate`. Call it after the first navigation, before recording.
+- AgentCut shows no window or timer while it records. It is built for agents; report the results to the user yourself.
 
 ## Local HTTP API
 
@@ -73,13 +82,14 @@ GET  /sources?kind=window
 GET  /templates
 GET  /projects
 GET  /projects/<id>
-POST /record/start  {source:{kind,id,rect}, template, mode, title, system_audio, microphone, auto_render, countdown}
+POST /record/start  {source:{kind,id,rect}, template, mode, title, system_audio, microphone, auto_render, countdown, dismiss_popups, cookies}
 POST /record/stop
 POST /step          {title, detail, x, y}
 POST /marker        {label}
 POST /focus         {x, y, scale, duration}
 POST /render        {project_id, template, mockup, aspect, wait}
 POST /guide         {project_id}
+POST /popups/dismiss  {app, cookies}
 POST /permissions/request
 ```
 

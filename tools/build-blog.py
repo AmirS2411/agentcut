@@ -201,7 +201,7 @@ META = {
     "index.html": ("AgentCut: AI agent screen recorder for demo videos and step guides",
                    "Free, open-source screen recorder your AI agent drives over MCP. One take gives you a polished demo video and a step-by-step guide. Mac and Windows."),
     "developers.html": ("AgentCut for developers: MCP tools and local HTTP API",
-                        "Set up AgentCut with Claude Code or any MCP client. Quickstart, the 13 MCP tools, the local HTTP API, command line options and template fields."),
+                        "Set up AgentCut with Claude Code or any MCP client. Quickstart, the 14 MCP tools, the local HTTP API, command line options and template fields."),
     "about.html": ("About AgentCut: the open-source screen recorder for AI agents",
                    "Who builds AgentCut, why it exists and how the free, MIT-licensed project is run. Built by Amir Shneider with Claude, for macOS and Windows."),
     "contact.html": ("Contact AgentCut: report a bug or ask a question",

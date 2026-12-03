@@ -1,12 +1,33 @@
 ---
 title: AgentCut releases and changelog
 url: https://getagentcut.com/releases
-description: What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.2, a security update with update checking.
+description: What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.3, Playwright-first browser recording, automatic popup closing and no on-screen timer.
 ---
 
 # AgentCut releases
 
 Download the latest version: [Mac](https://getagentcut.com/download/mac) (macOS 15+, Apple Silicon and Intel) or [Windows](https://getagentcut.com/download/windows) (Windows 10 2004+, x64, preview). Every build is made by GitHub Actions and published on [GitHub Releases](https://github.com/AmirS2411/agentcut/releases) with SHA-256 checksums. From 0.1.2 on, AgentCut checks for new versions once a day and offers the download (Settings > Check for Updates).
+
+## 0.1.3: built for agents
+
+December 3, 2026 · Mac and Windows
+
+### New
+
+- **Playwright first for browser recordings.** Agents are told to drive a headed Playwright browser (Playwright MCP) and record its window. The Claude in Chrome extension is the fallback, because its own indicators and permission popups show up on the page and end up in the video. Playwright's Chromium and Google Chrome for Testing windows are cropped to the web page, like Chrome.
+- **Automatic popup closing (Mac).** Before the first frame and every 1.5 seconds during a take, AgentCut closes cookie and consent banners (choosing reject or necessary only), newsletter, discount and get-the-app popups, and browser bubbles such as "Restore pages?" and "Chrome is being controlled by automated test software". It uses Accessibility, presses buttons only, and never touches the bar of the agent's own browser connection. Turn it off in Record > Browsers or with `dismiss_popups: false`.
+- **New MCP tool `agentcut_dismiss_popups`** (and `POST /popups/dismiss`) runs the cleanup on demand and returns a page script for Playwright `browser_evaluate`. On Windows only the page script is available for now.
+
+### Changed
+
+- **No on-screen timer.** The floating recording HUD is gone on Mac and Windows. When an agent starts AgentCut, its main window stays closed, so nothing of AgentCut appears on screen or in the video. The menu bar icon still shows when it is recording.
+
+### Updating
+
+- **Mac:** download the DMG and replace AgentCut in Applications, then click Open Anyway once. Screen Recording and Accessibility carry over from 0.1.2. Popup closing needs Accessibility to be on.
+- **Windows:** run the new installer over the old one.
+
+Details: [Mac release](https://github.com/AmirS2411/agentcut/releases/tag/v0.1.3) · [Windows release](https://github.com/AmirS2411/agentcut/releases/tag/windows-v0.1.3)
 
 ## 0.1.2: security update
 

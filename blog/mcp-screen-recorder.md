@@ -49,7 +49,7 @@ The steps the agent names take priority over auto-detected clicks within one sec
 ## Safe by design
 
 - The HTTP API listens only on 127.0.0.1 and every call needs a token stored in your user folder.
-- Typed text is never stored. AgentCut's own windows and HUD are hidden from the recording.
+- Typed text is never stored. AgentCut shows no window or timer while it records, so nothing of its own lands in the video.
 - No system permission prompt appears during a take, so it never ends up in the video.
 
 ## Get it

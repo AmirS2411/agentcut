@@ -44,7 +44,7 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 - Command (Mac): /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
 - Command (Windows): %LOCALAPPDATA%\Programs\AgentCut\agentcut-mcp.exe
 - Install in Claude Code: `claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp`
-- Tools: agentcut_status, agentcut_list_sources, agentcut_list_templates, agentcut_start_recording, agentcut_add_step, agentcut_add_marker, agentcut_focus, agentcut_stop_recording, agentcut_render, agentcut_export_guide, agentcut_list_projects, agentcut_get_project, agentcut_request_permissions
+- Tools: agentcut_status, agentcut_list_sources, agentcut_list_templates, agentcut_start_recording, agentcut_add_step, agentcut_add_marker, agentcut_focus, agentcut_stop_recording, agentcut_render, agentcut_export_guide, agentcut_list_projects, agentcut_get_project, agentcut_dismiss_popups, agentcut_request_permissions
 
 ### HTTP API (local)
 
@@ -52,7 +52,14 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 - Format: JSON, snake_case
 - OpenAPI: https://getagentcut.com/openapi.json
 - MCP server card: https://getagentcut.com/.well-known/mcp/server-card.json
-- Endpoints: GET /health, GET /status, GET /sources, GET /templates, GET /projects, GET /projects/{id}, POST /record/start, POST /record/stop, POST /step, POST /marker, POST /focus, POST /render, POST /guide, POST /permissions/request
+- Endpoints: GET /health, GET /status, GET /sources, GET /templates, GET /projects, GET /projects/{id}, POST /record/start, POST /record/stop, POST /step, POST /marker, POST /focus, POST /render, POST /guide, POST /popups/dismiss, POST /permissions/request
+
+### Browser recordings
+
+- Drive the browser with Playwright MCP (headed) and record its window; Claude in Chrome is a fallback because its on-page indicators and popups end up in the video.
+- If `agentcut_list_sources` shows no window for the page, Playwright is headless: relaunch it headed.
+- Cookie banners (rejected by default), promo popups and browser bubbles are closed automatically before and during the take; `agentcut_dismiss_popups` runs it on demand and returns a `page_script`.
+- AgentCut shows no window or timer while recording.
 
 ## Authentication
 

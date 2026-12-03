@@ -31,7 +31,7 @@ On Windows (PowerShell):
 claude mcp add agentcut -s user -- "$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe"
 ```
 
-Claude now has 13 `agentcut_*` tools. The MCP server starts the app if it is not running.
+Claude now has 14 `agentcut_*` tools. The MCP server starts the app if it is not running.
 
 ## Step 2: Ask for the demo
 

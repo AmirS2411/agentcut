@@ -16,7 +16,7 @@ Cap and AgentCut are both open-source screen recorders that an AI agent can cont
 | | AgentCut | Cap |
 |---|---|---|
 | Main job | Finished demo video + written guide from one take | Record, share links, transcripts and summaries |
-| Agent interface | MCP server (13 tools) and local HTTP API | CLI and local MCP server |
+| Agent interface | MCP server (14 tools) and local HTTP API | CLI and local MCP server |
 | Step-by-step guide | Yes: Markdown, HTML, annotated screenshots | Not offered |
 | Auto-zoom, click effects, step captions | Applied automatically, no editing | Zooms in its editor |
 | Share links, comments, team library | No | Yes |

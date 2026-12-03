@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "AgentCut local HTTP API",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "summary": "Control the AgentCut screen recorder running on your own computer.",
   "description": "The API is served by the AgentCut desktop app on 127.0.0.1 only. It is not a hosted service. The token is in ~/Library/Application Support/AgentCut/api-token (Mac) or %APPDATA%\\AgentCut\\api-token (Windows). For MCP clients, use the agentcut-mcp server instead. Docs: https://getagentcut.com/developers. On macOS (0.1.2+) each new calling program must be approved once by the user in the app; until then calls return 403.",
   "license": {
@@ -407,6 +407,20 @@
          },
          "countdown": {
           "type": "integer"
+         },
+         "dismiss_popups": {
+          "type": "boolean",
+          "default": true,
+          "description": "Close cookie banners, promo popups and browser bubbles in the recorded browser before and during the take (Mac, needs Accessibility)."
+         },
+         "cookies": {
+          "type": "string",
+          "enum": [
+           "reject",
+           "accept"
+          ],
+          "default": "reject",
+          "description": "Answer for cookie banners."
          }
         }
        }
@@ -812,6 +826,102 @@
      }
     },
     "operationId": "post_permissions_request"
+   }
+  },
+  "/popups/dismiss": {
+   "post": {
+    "operationId": "dismissPopups",
+    "summary": "Close cookie banners, promo popups and browser bubbles",
+    "description": "Presses the right button through Accessibility (macOS): rejects optional cookies by default, closes newsletter/discount/get-the-app popups and browser bubbles such as Restore pages. Needs Accessibility; without it, returns accessibility=false and closes nothing.",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "app": {
+          "type": "string",
+          "description": "Browser bundle id or name. Default: the frontmost browser."
+         },
+         "cookies": {
+          "type": "string",
+          "enum": [
+           "reject",
+           "accept"
+          ],
+          "default": "reject"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Cleanup ran",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "app": {
+           "type": "string"
+          },
+          "accessibility": {
+           "type": "boolean"
+          },
+          "dismissed": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "consent",
+               "promo",
+               "browser"
+              ]
+             },
+             "button": {
+              "type": "string"
+             },
+             "context": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "The named app or a browser is not running"
+     },
+     "401": {
+      "description": "Missing or wrong X-AgentCut-Token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "macOS: this program has not been allowed to control AgentCut yet. Ask the user to click Allow in the AgentCut prompt, then retry.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
    }
   }
  }
