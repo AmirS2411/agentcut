@@ -6,6 +6,7 @@ private struct MarkerRequest: Codable { var label: String }
 private struct FocusRequest: Codable { var x: Double; var y: Double; var scale: Double?; var duration: Double? }
 private struct RenderRequest: Codable { var projectId: String; var template: String?; var mockup: MockupKind?; var aspect: AspectRatio?; var wait: Bool? }
 private struct ProjectRequest: Codable { var projectId: String }
+private struct PopupRequest: Codable { var app: String?; var cookies: PopupCleaner.CookieChoice? }
 
 @MainActor
 enum APIRouter {
@@ -113,6 +114,22 @@ enum APIRouter {
                 try validID(r.projectId)
                 let (md, html) = try m.exportGuide(projectID: r.projectId)
                 return .json(["markdown": md.path, "html": html.path])
+
+            case ("POST", "/popups/dismiss"):
+                let r = try body(req, PopupRequest.self)
+                guard Permissions.accessibility else {
+                    return .json(["dismissed": [Any](), "accessibility": false,
+                                  "note": "Accessibility permission is off, so AgentCut cannot close popups. Run the page_script in the browser instead, or grant Accessibility to AgentCut."])
+                }
+                let target = r.app.flatMap { PopupCleaner.app(named: $0) } ?? PopupCleaner.defaultBrowser()
+                guard let app = target else {
+                    return .json(["error": r.app.map { "App \($0) is not running" } ?? "No browser is running"], status: 404)
+                }
+                let pid = app.processIdentifier
+                let cookies = r.cookies ?? .reject
+                let done = await Task.detached { PopupCleaner.sweep(pid: pid, cookies: cookies, passes: 3) }.value
+                return .json(["app": app.localizedName ?? app.bundleIdentifier ?? "", "accessibility": true,
+                              "dismissed": obj(done)])
 
             case ("POST", "/permissions/request"):
                 if !Permissions.screen { Permissions.requestScreen() }

@@ -31,11 +31,22 @@ On Windows the app installs to `%LOCALAPPDATA%\Programs\AgentCut` (tools and arg
    On a Mac, the first call from a new program shows an "Allow ... to control AgentCut?" prompt. If a call
    fails with "not allowed to control AgentCut", ask the user to click Allow, then retry.
 2. `agentcut_list_sources` and choose the narrowest source:
-   - Browser work: `source_kind: "window"`, `source_id: "Google Chrome"` (or the window id).
+   - Browser work: drive the browser with **Playwright MCP** (`browser_*` tools) and record the Playwright
+     window (`source_kind: "window"`, the window id or its page title). Use the Claude in Chrome extension only
+     as a fallback (Playwright missing, or the user's signed-in session is required): it draws its own
+     indicators and permission popups on the page and they end up in the video.
+   - Headless check: after the first `browser_navigate`, `agentcut_list_sources` (`kind: "window"`) must show a
+     window named after the page title. If it does not, Playwright is running headless and there is nothing to
+     record: relaunch Playwright MCP headed (without `--headless`) or fall back to Claude in Chrome.
    - Native app: `window` or `app` with the bundle id.
    - iOS Simulator: `window` with `source_id: "Simulator"` (clicks are tracked).
    - Physical iPhone/iPad: `iphone` (touches are not tracked, so add steps yourself).
+   - Browser clean-up: navigate to the first page, call `agentcut_dismiss_popups`, then run its `page_script`
+     with `browser_evaluate` (Claude in Chrome: `javascript_tool` with `(page_script)()`). The same script is in
+     [`dismiss-popups.js`](dismiss-popups.js).
 3. `agentcut_start_recording` with `template`, `title` (short, human), `mode` (`both` by default).
+   It also closes cookie banners (rejecting optional cookies), promo popups and browser bubbles before the
+   first frame and during the take (`dismiss_popups: false` turns that off). Never click those yourself on camera.
 4. Do the task. Before each meaningful action call `agentcut_add_step` with an imperative title
    ("Click Create account", "Enter your work email"). If you know roughly where the action is,
    pass `x`/`y` (0-1, relative to the recorded area) so the camera zooms there. Real mouse clicks are
@@ -51,3 +62,4 @@ On Windows the app installs to `%LOCALAPPDATA%\Programs\AgentCut` (tools and arg
 - Recordings live in `~/Movies/AgentCut/<project-id>/` (raw.mov, events.json, steps.json, steps/*.png, guide.*, renders/*.mp4).
 - Typed text is never stored, only that typing happened and which shortcuts were pressed.
 - `agentcut_focus` holds the camera on a point for a few seconds (for explaining something without clicking).
+- AgentCut shows no window or timer while recording. The user sees nothing; report results to them yourself.

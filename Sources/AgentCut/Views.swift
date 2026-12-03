@@ -160,6 +160,7 @@ struct RecordView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("recordingsFolder") private var recordingsFolder = ""
     @AppStorage("webContentOnly") private var webContentOnly = true
+    @AppStorage("dismissPopups") private var dismissPopups = true
 
     private var filtered: [SourceInfo] { model.sources.filter { $0.kind == model.selKind } }
 
@@ -185,6 +186,8 @@ struct RecordView: View {
                     Text(hint).font(.caption).foregroundStyle(.secondary)
                     if model.selKind == .window || model.selKind == .app {
                         Toggle("Browsers: record only the web page (hide tabs and toolbar)", isOn: $webContentOnly)
+                        Toggle("Browsers: close cookie banners and popups (needs Accessibility)", isOn: $dismissPopups)
+                            .help("Rejects optional cookies, closes newsletter and app-install popups and browser bubbles such as Restore pages, before and during the take.")
                     }
                 }
 
@@ -523,6 +526,8 @@ struct AgentsView: View {
                 CodeBox(title: "Local HTTP API", code: curlExample)
                 Text("Typical agent flow: agentcut_list_sources → agentcut_start_recording → (agent works, calling agentcut_add_step before each action) → agentcut_stop_recording → agentcut_render.")
                     .font(.callout)
+                Text("Browser tasks: let the agent drive a Playwright browser (Playwright MCP) rather than the Claude in Chrome extension, which draws its own indicators and permission popups on the page and ends up in the video. AgentCut closes cookie banners, promo popups and browser bubbles by itself before and during the take (agentcut_dismiss_popups runs it on demand).")
+                    .font(.callout).foregroundStyle(.secondary)
                 approvedPrograms
             }
             .padding(28)

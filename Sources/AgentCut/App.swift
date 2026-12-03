@@ -45,6 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeys.shared.register(id: 1, keyCode: UInt32(kVK_ANSI_R), modifiers: mods) { AppModel.shared.toggleRecording() }
         HotKeys.shared.register(id: 2, keyCode: UInt32(kVK_ANSI_S), modifiers: mods) { AppModel.shared.quickStep() }
         AppModel.shared.refreshProjects()
+        // Launched by an agent (agentcut-mcp passes --background): stay invisible, no main window.
+        if CommandLine.arguments.contains("--background") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                for w in NSApp.windows where w.identifier?.rawValue.hasPrefix("main") == true { w.close() }
+            }
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -82,71 +88,6 @@ final class HotKeys {
     }
 
     func fire(_ id: UInt32) { handlers[id]?() }
-}
-
-// MARK: - Recording HUD (floating, hidden from screen capture)
-
-@MainActor
-final class HUDController {
-    static let shared = HUDController()
-    private var panel: NSPanel?
-
-    func show() {
-        if panel == nil {
-            let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 56),
-                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            p.isFloatingPanel = true
-            p.level = .statusBar
-            p.backgroundColor = .clear
-            p.isOpaque = false
-            p.hasShadow = true
-            p.isMovableByWindowBackground = true
-            p.sharingType = .none
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-            p.contentView = NSHostingView(rootView: HUDView().environmentObject(AppModel.shared))
-            panel = p
-        }
-        if let screen = NSScreen.main, let p = panel {
-            let f = screen.visibleFrame
-            p.setFrameOrigin(NSPoint(x: f.midX - p.frame.width / 2, y: f.maxY - p.frame.height - 12))
-        }
-        panel?.orderFrontRegardless()
-    }
-
-    func hide() { panel?.orderOut(nil) }
-}
-
-struct HUDView: View {
-    @EnvironmentObject var model: AppModel
-    @State private var pulse = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            if model.countdown > 0 {
-                Text("Recording in \(model.countdown)…")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-            } else {
-                Circle().fill(.red).frame(width: 10, height: 10)
-                    .opacity(pulse ? 0.35 : 1)
-                    .animation(.easeInOut(duration: 0.8).repeatForever(), value: pulse)
-                    .onAppear { pulse = true }
-                Text(formatDuration(model.elapsed)).font(.system(size: 15, weight: .semibold).monospacedDigit())
-                Text("\(model.liveSteps) steps").font(.system(size: 12)).foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                Button { model.quickStep() } label: { Label("Step", systemImage: "plus.viewfinder") }
-                    .help("Add a step (⌃⌥⌘S)")
-                Button { model.toggleRecording() } label: { Label("Stop", systemImage: "stop.fill") }
-                    .tint(.red)
-                    .help("Stop recording (⌃⌥⌘R)")
-            }
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.small)
-        .padding(.horizontal, 16)
-        .frame(width: 340, height: 56)
-        .background(.regularMaterial, in: Capsule())
-    }
 }
 
 struct MenuContent: View {

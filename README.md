@@ -135,15 +135,22 @@ An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SK
 | `agentcut_render` | Render or re-render with another template, mockup or aspect ratio |
 | `agentcut_export_guide` | Write `guide.md` and `guide.html` |
 | `agentcut_list_projects`, `agentcut_get_project` | Browse takes and render status |
+| `agentcut_dismiss_popups` | Close cookie banners (rejects optional cookies), promo popups and browser bubbles; returns a `page_script` to run in the page |
 | `agentcut_request_permissions` | Trigger the macOS permission prompts |
 
 Typical agent flow: `list_sources` → `start_recording` → (work, calling `add_step` before each action) → `stop_recording` → `render`.
+
+### Browser recordings
+
+- Drive the browser with **Playwright MCP** and record the Playwright window. Use the Claude in Chrome extension only as a fallback: it draws its own indicators and permission popups on the page, and they end up in the video. Playwright's own browsers (Chromium, Google Chrome for Testing) are cropped to the web page like Chrome. Playwright must run headed: a headless browser has no window to record (the agent checks that `list_sources` shows the page's window).
+- Clutter is closed automatically. Before the first frame and every 1.5 seconds during the take, AgentCut presses the right button (through Accessibility) on cookie and consent banners (most private choice: reject or necessary only), newsletter, discount and get-the-app popups, and browser bubbles such as "Restore pages?", "Chrome is being controlled by automated test software", save-password and notification prompts. It never touches the bar of the agent's own browser connection. Turn it off with `dismiss_popups: false` or in Record > Browsers; set `cookies: "accept"` to accept instead.
+- `agentcut_dismiss_popups` runs the same cleanup on demand and returns `page_script` ([`skills/agentcut/dismiss-popups.js`](skills/agentcut/dismiss-popups.js)) for `browser_evaluate`. On Windows only the page script is available for now.
 
 ## Use it yourself
 
 - Main window or menu bar: pick a source, a mode (Video, Step-by-step guide, Video + guide), a template and audio, then Start.
 - `⌃⌥⌘R` starts and stops from anywhere. `⌃⌥⌘S` adds a step for whatever is under the cursor.
-- A floating HUD (hidden from the recording) shows the time, step count, Step and Stop.
+- No floating timer or HUD: AgentCut is built to be driven by agents, so nothing of its own appears on screen while it records. When an agent launches it, the main window stays closed. The menu bar icon shows the recording state.
 - Recordings tab: re-render any take with another template, frame or aspect ratio, play the raw take or export the guide.
 - Updates: AgentCut checks GitHub for a new release once a day and offers the download (turn it off in Settings). Check any time with **Check for Updates…** in the app menu or menu bar (Mac) or Settings and the tray menu (Windows).
 
@@ -156,13 +163,14 @@ On macOS the first call from a new program (Claude Code, Claude Desktop, curl, a
 ```
 GET  /health    GET /status    GET /sources?kind=window    GET /templates
 GET  /projects  GET /projects/<id>
-POST /record/start  {source:{kind,id,rect}, template, mode, title, system_audio, microphone, auto_render, countdown}
+POST /record/start  {source:{kind,id,rect}, template, mode, title, system_audio, microphone, auto_render, countdown, dismiss_popups, cookies}
 POST /record/stop
 POST /step    {title, detail, x, y}
 POST /marker  {label}
 POST /focus   {x, y, scale, duration}
 POST /render  {project_id, template, mockup, aspect, wait}
 POST /guide   {project_id}
+POST /popups/dismiss  {app, cookies}
 POST /permissions/request
 ```
 

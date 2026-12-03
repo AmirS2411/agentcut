@@ -20,7 +20,7 @@ Install from the [Windows release](https://github.com/AmirS2411/agentcut/release
 | Accessibility names | UI Automation (`AutomationElement.FromPoint`); field values are never read |
 | Browser web-area crop + URL | UI Automation `Document` bounds and the address bar in Chrome, Edge, Brave, Firefox, Opera, Vivaldi |
 | Core Image renderer | Same camera planner and layouts, composited with SkiaSharp, decoded/encoded by ffmpeg |
-| Excluded from capture | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` on the HUD and, while recording, the main window |
+| Excluded from capture | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` on the main window while recording (there is no HUD) |
 | Menu bar, Carbon hotkeys | Tray icon, `RegisterHotKey`: Ctrl+Alt+Shift+R start/stop, Ctrl+Alt+Shift+S add step |
 | `~/Movies/AgentCut` | `%USERPROFILE%\Videos\AgentCut` (Record > Save to changes it) |
 | `~/Library/Application Support/AgentCut` | `%APPDATA%\AgentCut` (`api-token`, `settings.json`, `Templates\`) |
@@ -33,7 +33,7 @@ Differences: no iPhone/iPad capture (Mac only); window and app sources record th
 AgentCut.slnx
 src/AgentCut.Core/     cross-platform core: models, templates, camera, renderer, mockups, guide,
                        ffmpeg capture/mux, input post-processing, HTTP server and API router
-src/AgentCut.App/      WPF app: capture sources, audio, hooks, UI Automation, tray, HUD, hotkeys, UI
+src/AgentCut.App/      WPF app: capture sources, audio, hooks, UI Automation, tray, hotkeys, UI
 src/AgentCut.Mcp/      agentcut-mcp.exe (stdio MCP bridge, launches the app if needed)
 tools/AgentCut.Harness/ test host: core + API with a synthetic screen (ffmpeg testsrc2), runs on Linux/macOS
 installer/AgentCut.iss Inno Setup script (per-user install, Start menu, optional start at sign-in)
