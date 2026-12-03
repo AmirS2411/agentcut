@@ -6,7 +6,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-let version = "0.1.3"
+let version = "0.1.4"
 let bundleID = "com.amiros.agentcut"
 let port = ProcessInfo.processInfo.environment["AGENTCUT_PORT"] ?? "7878"
 let apiBase = "http://127.0.0.1:\(port)"
@@ -135,6 +135,164 @@ let pageScript = #"""
 }
 """#
 
+// MARK: - Structured questions (MCP elicitation, with a fallback for clients without it)
+
+/// Protocol versions whose elicitation is a server-to-client `elicitation/create` request.
+let supportedVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+var negotiatedVersion = "2025-06-18"
+var clientElicits = false
+var pendingLines: [String] = []
+var elicitCounter = 0
+
+func nextLine() -> String? {
+    if !pendingLines.isEmpty { return pendingLines.removeFirst() }
+    return readLine(strippingNewline: true)
+}
+
+/// Shows the user a form in the MCP client and waits for the answer. Nil when the client cannot ask.
+func elicit(_ message: String, _ schema: [String: Any]) -> [String: Any]? {
+    guard clientElicits else { return nil }
+    elicitCounter += 1
+    let rid = "agentcut-elicit-\(elicitCounter)"
+    send(["jsonrpc": "2.0", "id": rid, "method": "elicitation/create",
+          "params": ["message": message, "requestedSchema": schema]])
+    while let line = readLine(strippingNewline: true) {
+        guard let d = line.data(using: .utf8),
+              let m = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
+        if m["method"] == nil, (m["id"] as? String) == rid {
+            if let r = m["result"] as? [String: Any] { return r }
+            log("elicitation failed: \(m["error"] ?? "unknown error")")
+            clientElicits = false
+            return nil
+        }
+        if (m["method"] as? String) == "ping", let id = m["id"] {
+            send(["jsonrpc": "2.0", "id": id, "result": [String: Any]()])
+            continue
+        }
+        pendingLines.append(line)   // handled after this tool call returns
+    }
+    return nil
+}
+
+/// Single-select field: titled options (oneOf) on 2025-11-25, enum + enumNames before.
+func choice(_ title: String, _ options: [(String, String)], _ def: String) -> [String: Any] {
+    var f: [String: Any] = ["type": "string", "title": title, "default": def]
+    if negotiatedVersion >= "2025-11-25" {
+        f["oneOf"] = options.map { ["const": $0.0, "title": $0.1] }
+    } else {
+        f["enum"] = options.map { $0.0 }
+        f["enumNames"] = options.map { $0.1 }
+    }
+    return f
+}
+
+let builtinTemplates: [[String: Any]] = [
+    ["id": "onboarding", "name": "Onboarding", "use_case": "Onboarding"],
+    ["id": "training", "name": "Training", "use_case": "Training"],
+    ["id": "troubleshooting", "name": "Troubleshooting", "use_case": "Troubleshooting"],
+    ["id": "feature-demo", "name": "Feature Demo", "use_case": "Marketing"],
+    ["id": "laptop-showcase", "name": "Laptop Showcase", "use_case": "Marketing"],
+    ["id": "bug-report", "name": "Bug Report", "use_case": "QA / Bug report"],
+    ["id": "mobile-app", "name": "Mobile App", "use_case": "Mobile"],
+    ["id": "mobile-showcase", "name": "Mobile Showcase", "use_case": "Mobile"],
+    ["id": "social-vertical", "name": "Social Vertical", "use_case": "Social"],
+    ["id": "square-tutorial", "name": "Square Tutorial", "use_case": "Social"],
+]
+
+let modeOptions = [("both", "Video + step-by-step guide"), ("video", "Video only"), ("steps", "Step-by-step guide only")]
+let aspectOptions = [("template", "Template default"), ("16:9", "Landscape 16:9"), ("9:16", "Vertical 9:16 (Reels, TikTok, Shorts)"),
+                     ("1:1", "Square 1:1"), ("4:3", "4:3"), ("source", "Same as the recorded area")]
+let mockupOptions = [("template", "Template default"), ("browser", "Browser window"), ("window", "App window"),
+                     ("laptop", "Laptop"), ("iphone", "iPhone"), ("ipad", "iPad"), ("none", "No frame")]
+
+/// Turns answers into arguments for agentcut_start_recording and agentcut_render.
+func optionArgs(_ c: [String: Any]) -> ([String: Any], [String: Any]) {
+    var start: [String: Any] = [:]
+    var render: [String: Any] = [:]
+    if let t = c["template"] as? String, !t.isEmpty { start["template"] = t }
+    if let m = c["mode"] as? String, !m.isEmpty { start["mode"] = m }
+    for k in ["system_audio", "microphone"] { if let b = c[k] as? Bool { start[k] = b } }
+    if let a = c["aspect"] as? String, a != "template", !a.isEmpty { render["aspect"] = a }
+    if let m = c["mockup"] as? String, m != "template", !m.isEmpty { render["mockup"] = m }
+    if !render.isEmpty { start["auto_render"] = false }
+    return (start, render)
+}
+
+func askOptions(_ a: [String: Any]) -> (Any, Bool) {
+    var templates = ((http("GET", "/templates").1 as? [String: Any])?["templates"] as? [[String: Any]]) ?? []
+    if templates.isEmpty { templates = builtinTemplates }
+    let topic = (a["topic"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    let nextStep = "Call agentcut_start_recording with start_args (plus source and title). After agentcut_stop_recording, if render_args is not empty, call agentcut_render with project_id and render_args."
+
+    let tplOptions = templates.compactMap { t -> (String, String)? in
+        guard let id = t["id"] as? String else { return nil }
+        let name = t["name"] as? String ?? id
+        let use = t["use_case"] as? String ?? ""
+        return (id, use.isEmpty || use == name ? name : "\(name) (\(use))")
+    }
+    let schema: [String: Any] = [
+        "type": "object",
+        "properties": [
+            "template": choice("What is the recording for?", tplOptions, "onboarding"),
+            "mode": choice("What should AgentCut make?", modeOptions, "both"),
+            "aspect": choice("Video format", aspectOptions, "template"),
+            "mockup": choice("Frame around the screen", mockupOptions, "template"),
+            "system_audio": ["type": "boolean", "title": "Record system audio", "default": false],
+            "microphone": ["type": "boolean", "title": "Record the microphone (narration)", "default": false],
+        ],
+        "required": ["template", "mode"],
+    ]
+    let message = "AgentCut recording options" + (topic.map { " for: \($0)" } ?? "") + ". Same choices as the Record screen in the AgentCut app."
+    if let r = elicit(message, schema) {
+        let action = r["action"] as? String ?? "cancel"
+        guard action == "accept", let content = r["content"] as? [String: Any] else {
+            return (["asked_via": "elicitation", "action": action,
+                     "next": "The user did not choose options. Do not ask again; use the template that fits the task (default onboarding), or ask in chat if it really matters."], false)
+        }
+        let (start, render) = optionArgs(content)
+        return (["asked_via": "elicitation", "action": "accept", "answers": content,
+                 "start_args": start, "render_args": render, "next": nextStep], false)
+    }
+
+    // No elicitation in this client: hand the agent questions shaped for its own question tool.
+    func opt(_ label: String, _ desc: String) -> [String: Any] { ["label": label, "description": desc] }
+    let questions: [[String: Any]] = [
+        ["header": "Use case", "question": "What is this recording for?", "multiSelect": false, "options": [
+            opt("Onboarding / how-to (Recommended)", "Calm zooms, step captions and a guide (template onboarding)"),
+            opt("Product demo", "Polished launch or feature highlight (template feature-demo)"),
+            opt("Bug report", "Plain capture at source size for engineers (template bug-report)"),
+            opt("Social clip", "Vertical 9:16 with a follow camera for Reels, TikTok, Shorts (template social-vertical)")]],
+        ["header": "Output", "question": "What should AgentCut make from the take?", "multiSelect": false, "options": [
+            opt("Video + guide (Recommended)", "An MP4 and a step-by-step guide with screenshots"),
+            opt("Video only", "Just the MP4"),
+            opt("Guide only", "Just the step-by-step guide (Markdown and HTML)")]],
+        ["header": "Format", "question": "Which video format?", "multiSelect": false, "options": [
+            opt("Template default (Recommended)", "Use the format the template is built for"),
+            opt("Landscape 16:9", "YouTube, websites, docs"),
+            opt("Vertical 9:16", "Reels, TikTok, Shorts"),
+            opt("Square 1:1", "LinkedIn and feeds")]],
+        ["header": "Frame", "question": "Which frame around the screen?", "multiSelect": false, "options": [
+            opt("Template default (Recommended)", "Use the template's frame"),
+            opt("Browser window", "Browser frame with the page address"),
+            opt("Laptop", "Laptop mockup"),
+            opt("No frame", "Just the screen on the background")]],
+    ]
+    let answerMap: [String: Any] = [
+        "Use case": ["Onboarding / how-to (Recommended)": ["template": "onboarding"], "Product demo": ["template": "feature-demo"],
+                     "Bug report": ["template": "bug-report"], "Social clip": ["template": "social-vertical"]],
+        "Output": ["Video + guide (Recommended)": ["mode": "both"], "Video only": ["mode": "video"], "Guide only": ["mode": "steps"]],
+        "Format": ["Template default (Recommended)": [String: String](), "Landscape 16:9": ["aspect": "16:9"],
+                   "Vertical 9:16": ["aspect": "9:16"], "Square 1:1": ["aspect": "1:1"]],
+        "Frame": ["Template default (Recommended)": [String: String](), "Browser window": ["mockup": "browser"],
+                  "Laptop": ["mockup": "laptop"], "No frame": ["mockup": "none"]],
+    ]
+    return (["asked_via": "agent",
+             "next": "Ask these four questions with your structured question tool in one call (in Claude: AskUserQuestion). Skip any the user already answered, and skip all of them if nobody is there to answer. Map each answer with answer_map; a typed answer for Use case can name any template in all_templates. aspect and mockup go to agentcut_render; when either is set, start with auto_render=false. Record system audio or the microphone only if the user asks. " + nextStep,
+             "questions": questions, "answer_map": answerMap,
+             "all_templates": templates.map { t -> [String: Any] in ["id": t["id"] ?? "", "name": t["name"] ?? "", "use_case": t["use_case"] ?? "", "summary": t["summary"] ?? ""] },
+             "defaults": ["template": "onboarding", "mode": "both"]], false)
+}
+
 // MARK: - Tool definitions
 
 func schema(_ props: [String: Any], required: [String] = []) -> [String: Any] {
@@ -148,6 +306,9 @@ let tools: [[String: Any]] = [
     ["name": "agentcut_list_sources",
      "description": "List recordable sources: displays, windows (with ids), apps (bundle ids) and connected iPhones/iPads. Use before starting a recording.",
      "inputSchema": schema(["kind": ["type": "string", "enum": ["display", "window", "app", "iphone"], "description": "Optional filter"]])],
+    ["name": "agentcut_ask_options",
+     "description": "Ask the user how the recording should look, with the same choices as the AgentCut app's Record screen: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio. In clients that support MCP elicitation (Claude Code) AgentCut shows the form itself and returns ready start_args and render_args. In other clients it returns questions to ask with your own structured question tool (AskUserQuestion in Claude) plus a map back to arguments. Call it before agentcut_start_recording unless the user already said what they want or nobody is there to answer.",
+     "inputSchema": schema(["topic": ["type": "string", "description": "What will be recorded, shown with the questions (e.g. 'Create an account on acme.com')"]])],
     ["name": "agentcut_list_templates",
      "description": "List video templates (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial and custom ones) plus available mockups and aspect ratios.",
      "inputSchema": schema([:])],
@@ -217,7 +378,7 @@ let tools: [[String: Any]] = [
 
 let instructions = """
 AgentCut records screen activity on this Mac and turns it into polished videos and step-by-step guides.
-Workflow: agentcut_list_sources -> agentcut_start_recording (pick a template that matches the use case) -> \
+Workflow: agentcut_list_sources -> agentcut_ask_options (asks the user for use case, output, format and frame unless they already said or nobody is there to answer) -> agentcut_start_recording -> \
 perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> \
 agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
 For browser tasks, drive the browser with Playwright MCP (browser_* tools) when it is available and record the Playwright window (agentcut_list_sources, then source_kind=window with the window id or its page title; Playwright opens its own Chrome/Chromium window). Use the Claude in Chrome extension only as a fallback (no Playwright, or the user's signed-in session is required): it draws its own indicators and permission popups on the page, and they end up in the video. Record the browser window, not the whole display. Headless check: after the first navigation, agentcut_list_sources(kind=window) must list a window named after the page title; if none appears, Playwright runs headless and there is nothing to film, so relaunch Playwright MCP headed (without --headless) or fall back to Claude in Chrome.
@@ -241,6 +402,7 @@ func callTool(_ name: String, _ a: [String: Any]) -> (Any, Bool) {
         let k = (a["kind"] as? String).map { "?kind=\($0)" } ?? ""
         return done(http("GET", "/sources\(k)"))
     case "agentcut_list_templates": return done(http("GET", "/templates"))
+    case "agentcut_ask_options": return askOptions(a)
     case "agentcut_start_recording":
         var source: [String: Any] = ["kind": a["source_kind"] as? String ?? "display"]
         if let id = a["source_id"] { source["id"] = "\(id)" }
@@ -296,7 +458,7 @@ if CommandLine.arguments.contains("--help") || CommandLine.arguments.contains("-
 }
 
 log("started v\(version)")
-while let line = readLine(strippingNewline: true) {
+while let line = nextLine() {
     guard !line.isEmpty, let data = line.data(using: .utf8),
           let msg = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { continue }
     let method = msg["method"] as? String ?? ""
@@ -305,8 +467,13 @@ while let line = readLine(strippingNewline: true) {
 
     switch method {
     case "initialize":
+        let requested = params["protocolVersion"] as? String ?? "2025-06-18"
+        negotiatedVersion = supportedVersions.contains(requested) ? requested : supportedVersions[0]
+        let caps = params["capabilities"] as? [String: Any] ?? [:]
+        clientElicits = caps["elicitation"] != nil && negotiatedVersion >= "2025-06-18"
+        log("client protocol \(requested) -> \(negotiatedVersion), elicitation \(clientElicits)")
         send(["jsonrpc": "2.0", "id": id, "result": [
-            "protocolVersion": params["protocolVersion"] as? String ?? "2025-06-18",
+            "protocolVersion": negotiatedVersion,
             "capabilities": ["tools": ["listChanged": false]],
             "serverInfo": ["name": "agentcut", "version": version],
             "instructions": instructions,

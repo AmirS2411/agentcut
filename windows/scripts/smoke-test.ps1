@@ -63,9 +63,30 @@ $lines = @(
 $mcpOut = $lines | & (Join-Path $AppDir "agentcut-mcp.exe") 2>$null
 $mcpOut | Set-Content (Join-Path $OutDir "mcp.jsonl")
 $resp = $mcpOut | ForEach-Object { $_ | ConvertFrom-Json }
-Check ($resp[1].result.tools.Count -eq 14) "MCP lists 14 tools"
+Check ($resp[1].result.tools.Count -eq 15) "MCP lists 15 tools"
 Check (-not $resp[2].result.isError) "MCP agentcut_status works"
 Check ($resp[3].result.content[0].text -match '"display"') "MCP agentcut_list_sources returns displays"
+
+# 2b. Recording options as questions: MCP elicitation round trip, then the fallback without elicitation
+$elicit = @(
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{"elicitation":{}}}}',
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"agentcut_ask_options","arguments":{"topic":"smoke test"}}}',
+  '{"jsonrpc":"2.0","id":"agentcut-elicit-1","result":{"action":"accept","content":{"template":"bug-report","mode":"video","aspect":"9:16","mockup":"none","microphone":false}}}'
+) -join "`n"
+$eOut = @($elicit | & (Join-Path $AppDir "agentcut-mcp.exe") 2>$null | ForEach-Object { $_ | ConvertFrom-Json })
+$eOut | ConvertTo-Json -Depth 12 | Set-Content (Join-Path $OutDir "mcp-elicit.json")
+$eReq = $eOut | Where-Object { $_.method -eq "elicitation/create" } | Select-Object -First 1
+Check ($null -ne $eReq -and $eReq.params.requestedSchema.properties.template.enum -contains "onboarding") "MCP asks options through elicitation"
+$eRes = ($eOut | Where-Object { $_.id -eq 2 } | Select-Object -First 1).result.content[0].text | ConvertFrom-Json
+Check ($eRes.start_args.template -eq "bug-report" -and $eRes.start_args.mode -eq "video" -and $eRes.render_args.aspect -eq "9:16" -and $eRes.render_args.mockup -eq "none" -and $eRes.start_args.auto_render -eq $false) "elicitation answers become start_args and render_args"
+
+$plain = @(
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}',
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"agentcut_ask_options","arguments":{}}}'
+) -join "`n"
+$pOut = @($plain | & (Join-Path $AppDir "agentcut-mcp.exe") 2>$null | ForEach-Object { $_ | ConvertFrom-Json })
+$pRes = ($pOut | Where-Object { $_.id -eq 2 } | Select-Object -First 1).result.content[0].text | ConvertFrom-Json
+Check ($pRes.asked_via -eq "agent" -and @($pRes.questions).Count -eq 4 -and @($pRes.all_templates).Count -ge 10) "without elicitation, options come back as 4 questions"
 
 # 3. Sources
 $src = Api GET "/sources"

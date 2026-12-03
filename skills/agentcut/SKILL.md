@@ -44,18 +44,23 @@ On Windows the app installs to `%LOCALAPPDATA%\Programs\AgentCut` (tools and arg
    - Browser clean-up: navigate to the first page, call `agentcut_dismiss_popups`, then run its `page_script`
      with `browser_evaluate` (Claude in Chrome: `javascript_tool` with `(page_script)()`). The same script is in
      [`dismiss-popups.js`](dismiss-popups.js).
-3. `agentcut_start_recording` with `template`, `title` (short, human), `mode` (`both` by default).
+3. Unless the user already said what they want (or nobody is there to answer), call `agentcut_ask_options`
+   with a short `topic`. In Claude Code the user answers a form inside Claude and you get `start_args` and
+   `render_args` back. Otherwise it returns `questions`: ask them in one call with your structured question
+   tool (AskUserQuestion), then map the answers with `answer_map`. `aspect` and `mockup` go to
+   `agentcut_render`; when either is set, start with `auto_render: false`.
+4. `agentcut_start_recording` with `template`, `title` (short, human), `mode` (`both` by default).
    It also closes cookie banners (rejecting optional cookies), promo popups and browser bubbles before the
    first frame and during the take (`dismiss_popups: false` turns that off). Never click those yourself on camera.
-4. Do the task. Before each meaningful action call `agentcut_add_step` with an imperative title
+5. Do the task. Before each meaningful action call `agentcut_add_step` with an imperative title
    ("Click Create account", "Enter your work email"). If you know roughly where the action is,
    pass `x`/`y` (0-1, relative to the recorded area) so the camera zooms there. Real mouse clicks are
    captured automatically, but browser automation via CDP does not move the real cursor, so explicit
    steps matter for agent-driven browser recordings. Pause about 1 second between actions so zooms read well.
-5. `agentcut_stop_recording`. It returns steps, screenshot paths and guide paths, and starts the render.
-6. `agentcut_render` (or poll `agentcut_get_project`) until `render.status` is `done`. Re-render with a different
+6. `agentcut_stop_recording`. It returns steps, screenshot paths and guide paths, and starts the render.
+7. `agentcut_render` (or poll `agentcut_get_project`) until `render.status` is `done`. Re-render with a different
    `template`, `mockup` or `aspect` to produce more formats from the same take.
-7. Report the MP4 path and the guide HTML/Markdown paths to the user.
+8. Report the MP4 path and the guide HTML/Markdown paths to the user.
 
 ## Notes
 

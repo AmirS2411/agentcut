@@ -10,6 +10,42 @@ struct AppRelease: Sendable, Equatable {
     let version: String
     let pageURL: URL
     let downloadURL: URL?
+    var notes: String = ""
+}
+
+// MARK: - Changelog (CHANGELOG.md bundled in the app, and release notes from GitHub)
+
+enum Changelog {
+    /// The bundled CHANGELOG.md (copied into Contents/Resources by build.sh).
+    static var bundled: String {
+        guard let u = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md"),
+              let s = try? String(contentsOf: u, encoding: .utf8) else { return "" }
+        return s
+    }
+
+    /// The body of the `## <version> ...` section, without its heading. Empty when missing.
+    static func section(_ version: String, in text: String) -> String {
+        var out: [String] = []
+        var inside = false
+        for line in text.components(separatedBy: "\n") {
+            if line.hasPrefix("## ") {
+                if inside { break }
+                let head = line.dropFirst(3).trimmingCharacters(in: .whitespaces)
+                inside = head == version || head.hasPrefix(version + " ") || head.hasPrefix(version + ":")
+                continue
+            }
+            if inside { out.append(line) }
+        }
+        return out.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Release notes from GitHub: the "What's new" part when the release has one.
+    static func whatsNew(fromRelease body: String) -> String {
+        guard let r = body.range(of: "## What's new") else { return "" }
+        var rest = String(body[r.upperBound...])
+        if let next = rest.range(of: "\n## ") { rest = String(rest[..<next.lowerBound]) }
+        return rest.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }
 
 enum UpdateStatus: Equatable {
@@ -88,7 +124,8 @@ final class UpdateChecker: ObservableObject {
             let assets = r["assets"] as? [[String: Any]] ?? []
             let dmg = assets.first { ($0["name"] as? String)?.hasSuffix(".dmg") == true }
             best = AppRelease(version: version, pageURL: page,
-                              downloadURL: safeURL(dmg?["browser_download_url"] as? String))
+                              downloadURL: safeURL(dmg?["browser_download_url"] as? String),
+                              notes: Changelog.whatsNew(fromRelease: r["body"] as? String ?? ""))
         }
         return best
     }

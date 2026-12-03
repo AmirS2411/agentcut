@@ -109,6 +109,7 @@ struct MenuContent: View {
         Button("Open Recordings Folder") { NSWorkspace.shared.open(ProjectStore.root) }
         Divider()
         Button("Check for Updates…") { UpdateChecker.shared.checkFromMenu() }
+        Text("AgentCut \(UpdateChecker.shared.currentVersion)")
         SettingsLink { Text("Settings…") }
         Divider()
         Button("Quit AgentCut") { NSApp.terminate(nil) }
