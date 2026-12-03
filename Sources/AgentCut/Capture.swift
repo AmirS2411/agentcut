@@ -14,6 +14,9 @@ struct CaptureTarget {
     var description: String
     var isMobile: Bool
     var pageURL: String? = nil
+    /// App process and window frame behind the capture, used to dismiss popups in it.
+    var appPID: pid_t? = nil
+    var windowFrame: CGRect? = nil
 }
 
 // MARK: - Browser web-content detection (Accessibility)
@@ -21,7 +24,9 @@ struct CaptureTarget {
 enum BrowserContent {
     static let browsers: Set<String> = ["com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary",
                                         "com.apple.Safari", "com.microsoft.edgemac", "company.thebrowser.Browser",
-                                        "com.brave.Browser", "org.mozilla.firefox", "com.operasoftware.Opera"]
+                                        "com.brave.Browser", "org.mozilla.firefox", "com.operasoftware.Opera",
+                                        // Playwright's own browsers ("Chromium", "Google Chrome for Testing") and Vivaldi
+                                        "org.chromium.Chromium", "com.google.chrome.for.testing", "com.vivaldi.Vivaldi"]
 
     static var enabled: Bool { UserDefaults.standard.object(forKey: "webContentOnly") as? Bool ?? true }
 
@@ -186,12 +191,14 @@ enum SourceResolver {
                 return CaptureTarget(filter: filter, captureRect: web,
                                      pixelSize: CGSize(width: web.width * s, height: web.height * s),
                                      sourceRect: local, description: url.flatMap { URL(string: $0)?.host } ?? name,
-                                     isMobile: web.width < 600 && web.height > web.width, pageURL: url)
+                                     isMobile: web.width < 600 && web.height > web.width, pageURL: url,
+                                     appPID: app.processID, windowFrame: window.frame)
             }
             return CaptureTarget(filter: filter, captureRect: window.frame,
                                  pixelSize: CGSize(width: size.width * s, height: size.height * s),
                                  sourceRect: nil, description: name,
-                                 isMobile: app?.bundleIdentifier == simulatorBundle)
+                                 isMobile: app?.bundleIdentifier == simulatorBundle,
+                                 appPID: app?.processID, windowFrame: window.frame)
 
         case .app:
             let bundle = spec.id ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
@@ -209,7 +216,7 @@ enum SourceResolver {
             return CaptureTarget(filter: filter, captureRect: rect,
                                  pixelSize: CGSize(width: rect.width * s, height: rect.height * s),
                                  sourceRect: nil, description: app.applicationName,
-                                 isMobile: app.bundleIdentifier == simulatorBundle)
+                                 isMobile: app.bundleIdentifier == simulatorBundle, appPID: app.processID)
 
         case .region:
             guard let r = spec.rect, r.count == 4, r[2] > 10, r[3] > 10 else {

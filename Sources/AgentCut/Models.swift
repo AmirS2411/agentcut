@@ -117,6 +117,8 @@ struct ProjectMeta: Codable, Identifiable {
     var guideHTML: String? = nil
     /// Page URL when a browser was recorded (shown in the browser mockup's address bar).
     var url: String? = nil
+    /// Popups AgentCut closed in the recorded browser ("consent: reject all").
+    var popupsDismissed: [String]? = nil
 }
 
 enum ProjectStore {

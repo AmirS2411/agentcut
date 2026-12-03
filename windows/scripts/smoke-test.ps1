@@ -63,7 +63,7 @@ $lines = @(
 $mcpOut = $lines | & (Join-Path $AppDir "agentcut-mcp.exe") 2>$null
 $mcpOut | Set-Content (Join-Path $OutDir "mcp.jsonl")
 $resp = $mcpOut | ForEach-Object { $_ | ConvertFrom-Json }
-Check ($resp[1].result.tools.Count -eq 13) "MCP lists 13 tools"
+Check ($resp[1].result.tools.Count -eq 14) "MCP lists 14 tools"
 Check (-not $resp[2].result.isError) "MCP agentcut_status works"
 Check ($resp[3].result.content[0].text -match '"display"') "MCP agentcut_list_sources returns displays"
 

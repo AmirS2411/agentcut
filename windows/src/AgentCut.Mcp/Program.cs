@@ -1,5 +1,5 @@
 // agentcut-mcp: a stdio MCP server that bridges AI agents to the AgentCut app's local API.
-// The app does the capture; this bridge only forwards calls. Same 13 tools as the macOS bridge.
+// The app does the capture; this bridge only forwards calls. Same 14 tools as the macOS bridge.
 
 using System.Diagnostics;
 using System.Net.Http.Headers;
@@ -8,7 +8,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-const string Version = "0.1.2";
+const string Version = "0.1.3";
 var port = Environment.GetEnvironmentVariable("AGENTCUT_PORT") is { Length: > 0 } p ? p : "7878";
 var apiBase = $"http://127.0.0.1:{port}";
 var supportDir = Environment.GetEnvironmentVariable("AGENTCUT_SUPPORT") is { Length: > 0 } s
@@ -110,7 +110,7 @@ var tools = new JsonArray(
         "List video templates (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial and custom ones) plus available mockups and aspect ratios.",
         Schema([])),
     Tool("agentcut_start_recording",
-        "Start recording the screen, a window, an app or a region (USB iPhone on Mac only). Clicks, shortcuts and cursor movement are tracked for auto-zoom and automatic step-by-step instructions. For browser work, record the browser window (source_kind=window, source_id='Google Chrome' or 'Microsoft Edge').",
+        "Start recording the screen, a window, an app or a region (USB iPhone on Mac only). Clicks, shortcuts and cursor movement are tracked for auto-zoom and automatic step-by-step instructions. For browser work, drive a Playwright browser (Playwright MCP) and record its window; use the Claude in Chrome extension only as a fallback, because its indicators and permission popups show up on the page.",
         Schema(new JsonObject
         {
             ["source_kind"] = Str("What to record. Default: display", "display", "window", "app", "region", "iphone"),
@@ -164,6 +164,13 @@ var tools = new JsonArray(
     Tool("agentcut_get_project",
         "Get a recording's details: steps, screenshots, guide paths, renders and render progress.",
         Schema(new JsonObject { ["project_id"] = Str() }, "project_id")),
+    Tool("agentcut_dismiss_popups",
+        "Close cookie/consent banners (rejecting optional cookies), newsletter/discount/get-the-app popups and similar clutter so they do not appear in the video. Returns page_script: run it in the page with Playwright browser_evaluate (or Claude in Chrome javascript_tool as (page_script)()) after navigating and before agentcut_start_recording. On Mac the app also presses them natively; on Windows only the page script is available.",
+        Schema(new JsonObject
+        {
+            ["app"] = Str("Browser name. Default: the frontmost browser"),
+            ["cookies"] = Str("Default reject", "reject", "accept"),
+        })),
     Tool("agentcut_request_permissions",
         "Ask the OS for the permissions AgentCut needs (macOS: Screen Recording and Accessibility in System Settings; Windows: none required, returns status).",
         Schema([])));
@@ -171,8 +178,73 @@ var tools = new JsonArray(
 const string Instructions = """
 AgentCut records screen activity on this computer and turns it into polished videos and step-by-step guides.
 Workflow: agentcut_list_sources -> agentcut_start_recording (pick a template that matches the use case) -> perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
-For browser tasks record the browser window, not the whole display. Keep steps short ("Click Save", "Enter your email").
+For browser tasks, drive the browser with Playwright MCP (browser_* tools) when it is available and record the Playwright window (agentcut_list_sources, then source_kind=window with the window id or page title). Use the Claude in Chrome extension only as a fallback: it draws its own indicators and permission popups on the page, and they end up in the video. Record the browser window, not the whole display. Headless check: after the first navigation, agentcut_list_sources(kind=window) must list a window named after the page title; if none appears, Playwright runs headless and there is nothing to film, so relaunch Playwright MCP headed (without --headless) or fall back to Claude in Chrome.
+Before starting, navigate to the first page, call agentcut_dismiss_popups and run its page_script in the page. Run it again if a banner appears later.
+AgentCut shows no window or timer while recording; it is meant to be driven by agents only. Keep steps short ("Click Save", "Enter your email").
 """;
+
+const string PageScript = """"
+() => {
+  // AgentCut page cleaner: closes cookie/consent banners (rejects optional cookies) and promo popups
+  // (newsletter, discount, get-the-app) in the current page and its open shadow roots.
+  // Playwright MCP: pass this function to browser_evaluate. Claude in Chrome: run `(<this>)()` with javascript_tool.
+  // Keep in sync with the copies in Sources/AgentCutMCP/main.swift and windows/src/AgentCut.Mcp/Program.cs.
+  const done = [];
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.!:…]+$/, '');
+  const REJECT = /^(reject|decline|refuse|deny)( all)?( cookies)?$|^(only|use) (necessary|essential)|^(necessary|essential)( cookies)? only$|^continue without (accepting|agreeing)$|^reject (non-essential|optional|additional)|^(i )?do not accept$|^allow (necessary|essential) only$/;
+  const NEUTRAL = /^(ok|okay|got it|i understand|understood|dismiss|close( banner| dialog| modal| popup)?|no,? thanks|no thank you|not now|maybe later|skip|x|×|✕|✖)$/;
+  const CONSENT_HINT = /cookie|consent|gdpr|onetrust|didomi|cookiebot|usercentrics|truste|quantcast|qc-cmp|sp_message|fc-consent|cmp|cc-banner|cc-window|iubenda|osano|termly/;
+  const CONSENT_TEXT = /cookie|consent|gdpr|your privacy|privacy choices|privacy preferences|personal data/;
+  const PROMO_TEXT = /newsletter|subscribe|sign up for|% off|discount|coupon|download (our|the) app|get the app|open in app|turn on notifications|enable notifications|join our/;
+  const DIALOG = el => el.matches?.('[role=dialog],[role=alertdialog],[aria-modal=true],dialog[open]') ||
+    /modal|popup|pop-up|overlay|newsletter|interstitial|lightbox/.test(String(el.className || '') + ' ' + (el.id || ''));
+  const visible = el => {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
+  };
+  const label = el => norm(el.innerText || el.value || el.getAttribute('aria-label') || el.title || '');
+  const up = el => el.parentElement || (el.getRootNode && el.getRootNode().host) || null;
+  const buttons = [];
+  const collect = root => {
+    root.querySelectorAll('button,[role=button],a,input[type=button],input[type=submit]').forEach(b => buttons.push(b));
+    root.querySelectorAll('*').forEach(e => { if (e.shadowRoot) collect(e.shadowRoot); });
+  };
+  collect(document);
+  const handled = new Set();
+  const containerOf = b => {
+    for (let a = up(b), i = 0; a && a !== document.body && a !== document.documentElement && i < 14; a = up(a), i++) {
+      const hint = (String(a.className || '') + ' ' + (a.id || '') + ' ' + (a.getAttribute('aria-label') || '')).toLowerCase();
+      const text = (a.innerText || '').toLowerCase();
+      const small = text.length < 1800;
+      if (CONSENT_HINT.test(hint) || (small && CONSENT_TEXT.test(text))) return [a, 'consent'];
+      if (DIALOG(a) && small && PROMO_TEXT.test(text)) return [a, 'promo'];
+    }
+    return null;
+  };
+  const groups = new Map();
+  for (const b of buttons) {
+    if (!visible(b)) continue;
+    const l = label(b);
+    if (!l || l.length > 60) continue;
+    const c = containerOf(b);
+    if (!c) continue;
+    if (!groups.has(c[0])) groups.set(c[0], { kind: c[1], items: [] });
+    groups.get(c[0]).items.push([b, l]);
+  }
+  for (const [box, g] of groups) {
+    if ([...handled].some(h => h.contains(box) || box.contains(h))) continue;
+    const pick = re => g.items.find(([, l]) => re.test(l));
+    const hit = g.kind === 'consent'
+      ? (pick(REJECT) || g.items.find(([, l]) => /cookie/.test(l) && /reject|decline|necessary|essential/.test(l)) || pick(NEUTRAL))
+      : pick(NEUTRAL);
+    if (!hit) continue;
+    hit[0].click();
+    handled.add(box);
+    done.push(g.kind + ': ' + hit[1]);
+  }
+  return { dismissed: done, note: done.length ? 'Closed ' + done.length + ' popup(s).' : 'Nothing to close in this frame.' };
+}
+"""";
 
 (JsonNode Result, bool IsError) CallTool(string name, JsonObject a)
 {
@@ -213,6 +285,16 @@ For browser tasks record the browser window, not the whole display. Keep steps s
         case "agentcut_get_project":
             return Done(Http("GET", "/projects/" + Uri.EscapeDataString(a["project_id"]?.ToString() ?? "")));
         case "agentcut_request_permissions": return Done(Http("POST", "/permissions/request"));
+        case "agentcut_dismiss_popups":
+        {
+            var r = Http("POST", "/popups/dismiss", a, timeout: 30);
+            var native = r.Status is >= 200 and < 300;
+            var o = native && r.Json is JsonObject j ? (JsonObject)j.DeepClone()
+                : new JsonObject { ["dismissed"] = new JsonArray(), ["note"] = "This AgentCut version closes popups through the page script only." };
+            o["page_script"] = PageScript;
+            o["page_script_usage"] = "Playwright MCP: browser_evaluate with function = page_script. Claude in Chrome: javascript_tool with text = (page_script)().";
+            return (o, false);
+        }
         default: return (new JsonObject { ["error"] = $"Unknown tool {name}" }, true);
     }
 }

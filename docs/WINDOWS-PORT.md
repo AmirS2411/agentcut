@@ -10,7 +10,7 @@ Every capture and input layer in AgentCut is a macOS framework: ScreenCaptureKit
 
 The contract agents depend on, so one skill and one set of MCP tools work on both platforms:
 
-- The 13 `agentcut_*` MCP tools and their schemas.
+- The 14 `agentcut_*` MCP tools and their schemas.
 - The HTTP API on `127.0.0.1:7878`, snake_case JSON, `X-AgentCut-Token`, token file, local-only.
 - Project folder layout (`raw` capture, `meta.json`, `events.json`, `steps.json`, `steps/step-NN.png`, `guide.md`, `guide.html`, `renders/*.mp4`).
 - Template JSON format and the 10 built-in templates.

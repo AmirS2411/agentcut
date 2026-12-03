@@ -14,6 +14,10 @@ struct StartRequest: Codable {
     var microphone: Bool?
     var autoRender: Bool?
     var countdown: Int?
+    /// Close cookie banners, promo modals and browser bubbles in the recorded browser. Default true.
+    var dismissPopups: Bool?
+    /// Answer for cookie banners: "reject" (default, most private) or "accept".
+    var cookies: PopupCleaner.CookieChoice?
 }
 
 enum RenderState {
@@ -35,6 +39,9 @@ final class RecordingSession {
     private var t0: Double = 0
     private var agentEvents: [InputEvent] = []
     private var agentSteps: [Step] = []
+    var dismissPopups = true
+    var cookieChoice: PopupCleaner.CookieChoice = .reject
+    private let popups = PopupWatcher()
 
     init(meta: ProjectMeta, template: Template, autoRender: Bool) {
         self.meta = meta
@@ -57,7 +64,15 @@ final class RecordingSession {
             device = r
             t0 = CACurrentMediaTime()
         } else {
-            let target = try await SourceResolver.resolve(meta.source)
+            var target = try await SourceResolver.resolve(meta.source)
+            if dismissPopups {
+                // Clean the page before the first frame. Closing a browser bar resizes the web area, so resolve again.
+                await popups.prepare(pid: target.appPID, windowFrame: target.windowFrame, cookies: cookieChoice)
+                if popups.dismissed.contains(where: { $0.kind == "browser" }) {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    target = try await SourceResolver.resolve(meta.source)
+                }
+            }
             meta.sourceDescription = target.description
             meta.isMobile = target.isMobile
             meta.captureWidth = target.pixelSize.width
@@ -70,6 +85,7 @@ final class RecordingSession {
             tr.start()
             tracker = tr
             t0 = r.startedAt ?? CACurrentMediaTime()
+            if dismissPopups { popups.start(pid: target.appPID, windowFrame: target.windowFrame, cookies: cookieChoice) }
         }
         try ProjectStore.save(meta, meta.id, "meta.json")
     }
@@ -90,6 +106,9 @@ final class RecordingSession {
     }
 
     func stop() async throws -> (ProjectMeta, [Step]) {
+        popups.stop()
+        let closed = popups.dismissed.map { "\($0.kind): \($0.button)" }
+        if !closed.isEmpty { meta.popupsDismissed = closed }
         tracker?.stop()
         if let s = screen {
             try await s.stop()
@@ -227,7 +246,6 @@ final class AppModel: ObservableObject {
 
         let cd = max(0, min(10, r.countdown ?? 0))
         if cd > 0 {
-            HUDController.shared.show()
             for i in stride(from: cd, to: 0, by: -1) {
                 countdown = i
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
@@ -236,12 +254,9 @@ final class AppModel: ObservableObject {
         }
 
         let s = RecordingSession(meta: meta, template: tpl, autoRender: r.autoRender ?? true)
-        do {
-            try await s.start()
-        } catch {
-            HUDController.shared.hide()
-            throw error
-        }
+        s.dismissPopups = r.dismissPopups ?? true
+        s.cookieChoice = r.cookies ?? .reject
+        try await s.start()
         session = s
         currentTitle = s.meta.title
         isRecording = true
@@ -255,7 +270,6 @@ final class AppModel: ObservableObject {
                 m.liveSteps = m.session?.stepCount ?? 0
             }
         }
-        HUDController.shared.show()
         return s.meta
     }
 
@@ -265,7 +279,6 @@ final class AppModel: ObservableObject {
         defer { isFinishing = false }
         tick?.invalidate()
         tick = nil
-        HUDController.shared.hide()
         let result: (ProjectMeta, [Step])
         do {
             result = try await s.stop()

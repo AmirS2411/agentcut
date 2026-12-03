@@ -6,7 +6,7 @@ using Forms = System.Windows.Forms;
 
 namespace AgentCut.App;
 
-/// <summary>Selections on the Record pane, shared with the tray, HUD and hotkeys.</summary>
+/// <summary>Selections on the Record pane, shared with the tray and hotkeys.</summary>
 public static class UiState
 {
     public static SourceKind Kind = SourceKind.Display;
@@ -29,7 +29,6 @@ public partial class App : Application
     EventWaitHandle? _showSignal;
     Forms.NotifyIcon? _tray;
     HwndSource? _hotkeys;
-    HudWindow? _hud;
     MainWindow? _main;
     ControlServer? _server;
 
@@ -58,7 +57,6 @@ public partial class App : Application
 
         SetupTray();
         SetupHotkeys();
-        _hud = new HudWindow();
 
         // Second launches ask this instance to show its window.
         var wait = _showSignal;
@@ -85,7 +83,6 @@ public partial class App : Application
     {
         foreach (Window w in Windows)
         {
-            if (w is HudWindow) continue;
             var h = new WindowInteropHelper(w).Handle;
             if (h != IntPtr.Zero) Native.SetWindowDisplayAffinity(h, active ? Native.WDA_EXCLUDEFROMCAPTURE : Native.WDA_NONE);
         }
@@ -93,8 +90,6 @@ public partial class App : Application
 
     void OnEngineChanged()
     {
-        if (Engine.IsRecording || Engine.Countdown > 0) _hud?.ShowHud(); else _hud?.Hide();
-        _hud?.Refresh();
         _main?.Refresh();
         if (_tray != null) _tray.Text = Engine.IsRecording ? "AgentCut: recording" : "AgentCut";
     }
