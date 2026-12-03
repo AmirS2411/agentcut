@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentCut for developers: MCP tools and local HTTP API</title>
-<meta name="description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 14 MCP tools, the local HTTP API, command line options and template fields.">
+<meta name="description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 15 MCP tools, the local HTTP API, command line options and template fields.">
 <link rel="canonical" href="https://getagentcut.com/developers">
 <link rel="alternate" type="text/markdown" href="/developers.md">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgentCut">
 <meta property="og:title" content="AgentCut for developers: MCP tools and local HTTP API">
-<meta property="og:description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 14 MCP tools, the local HTTP API, command line options and template fields.">
+<meta property="og:description" content="Set up AgentCut with Claude Code or any MCP client. Quickstart, the 15 MCP tools, the local HTTP API, command line options and template fields.">
 <meta property="og:url" content="https://getagentcut.com/developers">
 <meta property="og:image" content="https://getagentcut.com/assets/og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -80,7 +80,7 @@ footer.sf .fl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px
 <h1>AgentCut for developers and AI agents</h1>
 <p>AgentCut has two programmatic interfaces, and both run on your own computer:</p>
 <ol>
-<li><strong>MCP server</strong> (<code>agentcut-mcp</code>): a stdio Model Context Protocol server with 14 <code>agentcut_*</code> tools. Use it from Claude Code, Claude Desktop or any MCP client.</li>
+<li><strong>MCP server</strong> (<code>agentcut-mcp</code>): a stdio Model Context Protocol server with 15 <code>agentcut_*</code> tools. Use it from Claude Code, Claude Desktop or any MCP client.</li>
 <li><strong>Local HTTP API</strong>: <code>http://127.0.0.1:7878</code>, JSON in snake_case, token-protected. Use it from scripts, CI jobs or agents without MCP.</li>
 </ol>
 <p>There is no hosted cloud API, no API key to request and no rate limit: the API is the app running on your machine. Source: <a href="https://github.com/AmirS2411/agentcut">github.com/AmirS2411/agentcut</a></p>
@@ -120,6 +120,10 @@ claude mcp add agentcut -s user -- &quot;$env:LOCALAPPDATA\Programs\AgentCut\age
 <tr>
 <td><code>agentcut_list_templates</code></td>
 <td>Built-in and custom templates</td>
+</tr>
+<tr>
+<td><code>agentcut_ask_options</code></td>
+<td>Ask the user for use case, output, format, frame and audio (the Record screen's choices) as structured questions in Claude</td>
 </tr>
 <tr>
 <td><code>agentcut_start_recording</code></td>
@@ -167,8 +171,15 @@ claude mcp add agentcut -s user -- &quot;$env:LOCALAPPDATA\Programs\AgentCut\age
 </tr>
 </tbody>
 </table>
-<p>Typical flow: <code>agentcut_status</code> → <code>agentcut_list_sources</code> → <code>agentcut_start_recording</code> → (call <code>agentcut_add_step</code> before each action, pause about 1 second between actions) → <code>agentcut_stop_recording</code> → <code>agentcut_render</code> or poll <code>agentcut_get_project</code> until the render is <code>done</code>.</p>
+<p>Typical flow: <code>agentcut_status</code> → <code>agentcut_list_sources</code> → <code>agentcut_ask_options</code> → <code>agentcut_start_recording</code> → (call <code>agentcut_add_step</code> before each action, pause about 1 second between actions) → <code>agentcut_stop_recording</code> → <code>agentcut_render</code> or poll <code>agentcut_get_project</code> until the render is <code>done</code>.</p>
 <p>Coordinates are normalized 0 to 1, top-left origin, relative to the recorded area. Browser automation over the Chrome DevTools Protocol does not move the real cursor, so agents driving a browser should pass <code>x</code>/<code>y</code> with each step.</p>
+<h3>Recording options as questions</h3>
+<p>Most people use AgentCut through Claude, not the app window, so <code>agentcut_ask_options</code> brings the Record screen's choices into the chat: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio.</p>
+<ul>
+<li>In clients with MCP elicitation (Claude Code), AgentCut shows a form inside Claude and returns ready <code>start_args</code> and <code>render_args</code>.</li>
+<li>In other clients it returns four questions shaped for the agent's own question tool (AskUserQuestion in Claude) and an <code>answer_map</code> back to arguments.</li>
+<li>Agents skip it when the user already said what they want or nobody is there to answer.</li>
+</ul>
 <h3>Browser recordings</h3>
 <ul>
 <li>Drive the browser with <strong>Playwright MCP</strong> and record the Playwright window (pick it in <code>agentcut_list_sources</code> by its page title). Use the Claude in Chrome extension only as a fallback: it draws its own indicators and permission popups on the page, and they end up in the video.</li>

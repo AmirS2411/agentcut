@@ -19,7 +19,7 @@ Do not use AgentCut for: editing an existing video file, recording on Linux, clo
 1. Check that the `agentcut_*` MCP tools are available. If not, ask the user to install AgentCut (links below) and run: `claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp` (Mac) or `claude mcp add agentcut -s user -- "$env:LOCALAPPDATA\Programs\AgentCut\agentcut-mcp.exe"` (Windows).
 2. `agentcut_status`; on Mac, if permissions are missing, call `agentcut_request_permissions` and ask the user to approve.
 3. `agentcut_list_sources`, then pick the narrowest source (a browser window rather than the whole display). For web tasks, drive a headed Playwright browser (Playwright MCP) and record its window; use Claude in Chrome only as a fallback, since its on-page indicators end up in the video. Call `agentcut_dismiss_popups` after the first navigation and run its `page_script`; cookie banners and popups are also closed automatically during the take.
-4. `agentcut_start_recording` with `template` (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial), `mode` (`both` for video and guide) and a short human `title`.
+4. Unless the user already said what they want, call `agentcut_ask_options` (use case, output, format, frame, audio as structured questions; in Claude Code a form appears inside Claude). Then `agentcut_start_recording` with `template` (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial), `mode` (`both` for video and guide) and a short human `title`.
 5. Before each meaningful action, call `agentcut_add_step` with an imperative title ("Click Create account") and, when you know where it is, `x`/`y` from 0 to 1. Pause about one second between actions.
 6. `agentcut_stop_recording`, then `agentcut_render` (or poll `agentcut_get_project`) until the render is done. Re-render with another `template`, `mockup` or `aspect` for more formats.
 7. Report the MP4 path and the guide paths to the user.
@@ -52,7 +52,7 @@ Without MCP, use the local HTTP API at http://127.0.0.1:7878 with the `X-AgentCu
 ## Company
 
 - [About](https://getagentcut.com/about.md): who builds AgentCut and how the project is run
-- [Releases](https://getagentcut.com/releases.md): changelog and security updates (latest 0.1.3: Playwright-first browser recording, automatic popup closing, no on-screen timer)
+- [Releases](https://getagentcut.com/releases.md): changelog and security updates (latest 0.1.4: recording options as questions in Claude, Updates screen)
 - [Contact](https://getagentcut.com/contact.md): bugs, questions, security reports
 - [Privacy](https://getagentcut.com/privacy.md): no telemetry, recordings stay local
 

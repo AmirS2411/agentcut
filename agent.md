@@ -44,7 +44,7 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 - Command (Mac): /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp
 - Command (Windows): %LOCALAPPDATA%\Programs\AgentCut\agentcut-mcp.exe
 - Install in Claude Code: `claude mcp add agentcut -s user -- /Applications/AgentCut.app/Contents/MacOS/agentcut-mcp`
-- Tools: agentcut_status, agentcut_list_sources, agentcut_list_templates, agentcut_start_recording, agentcut_add_step, agentcut_add_marker, agentcut_focus, agentcut_stop_recording, agentcut_render, agentcut_export_guide, agentcut_list_projects, agentcut_get_project, agentcut_dismiss_popups, agentcut_request_permissions
+- Tools: agentcut_status, agentcut_list_sources, agentcut_list_templates, agentcut_ask_options, agentcut_start_recording, agentcut_add_step, agentcut_add_marker, agentcut_focus, agentcut_stop_recording, agentcut_render, agentcut_export_guide, agentcut_list_projects, agentcut_get_project, agentcut_dismiss_popups, agentcut_request_permissions
 
 ### HTTP API (local)
 
@@ -53,6 +53,10 @@ Not for: editing existing videos, Linux or headless servers, live streaming.
 - OpenAPI: https://getagentcut.com/openapi.json
 - MCP server card: https://getagentcut.com/.well-known/mcp/server-card.json
 - Endpoints: GET /health, GET /status, GET /sources, GET /templates, GET /projects, GET /projects/{id}, POST /record/start, POST /record/stop, POST /step, POST /marker, POST /focus, POST /render, POST /guide, POST /popups/dismiss, POST /permissions/request
+
+### Recording options
+
+- Before `agentcut_start_recording`, call `agentcut_ask_options` unless the user already said what they want or nobody is there to answer. With MCP elicitation (Claude Code) the user answers a form in Claude and you get `start_args` and `render_args`; otherwise ask the returned `questions` with your question tool and map them with `answer_map`.
 
 ### Browser recordings
 

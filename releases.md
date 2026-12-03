@@ -1,12 +1,24 @@
 ---
 title: AgentCut releases and changelog
 url: https://getagentcut.com/releases
-description: What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.3, Playwright-first browser recording, automatic popup closing and no on-screen timer.
+description: What changed in each AgentCut release for macOS and Windows, including security updates. Latest: 0.1.4, recording options as questions in Claude and an Updates screen.
 ---
 
 # AgentCut releases
 
 Download the latest version: [Mac](https://getagentcut.com/download/mac) (macOS 15+, Apple Silicon and Intel) or [Windows](https://getagentcut.com/download/windows) (Windows 10 2004+, x64, preview). Every build is made by GitHub Actions and published on [GitHub Releases](https://github.com/AmirS2411/agentcut/releases) with SHA-256 checksums. From 0.1.2 on, AgentCut checks for new versions once a day and offers the download (Settings > Check for Updates).
+
+## 0.1.4: options as questions in Claude, Updates screen
+
+December 3, 2026 · Mac and Windows
+
+### New
+
+- **Recording options as questions in Claude.** Most people use AgentCut through Claude rather than the app window. The new MCP tool `agentcut_ask_options` asks the same choices as the app's Record screen: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio. In Claude Code the questions appear as a form inside Claude (MCP elicitation). In other agents they come back as ready-made questions for the agent's own question tool.
+- **Updates screen (Mac).** A new Updates pane in the main window shows your version, what is new, the latest release and a download button. The version also shows at the bottom of the sidebar and in the menu bar menu. On Windows, the version and update check are in the sidebar and Settings.
+- **Release notes in the app.** Each GitHub release now starts with its "What's new" section, which the Updates pane shows before you download.
+
+Details: [Mac release](https://github.com/AmirS2411/agentcut/releases/tag/v0.1.4) · [Windows release](https://github.com/AmirS2411/agentcut/releases/tag/windows-v0.1.4)
 
 ## 0.1.3: built for agents
 

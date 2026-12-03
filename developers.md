@@ -1,14 +1,14 @@
 ---
 title: AgentCut for developers and AI agents
 url: https://getagentcut.com/developers
-description: Set up AgentCut with Claude Code or any MCP client. Quickstart, the 14 MCP tools, the local HTTP API, command line options and template fields.
+description: Set up AgentCut with Claude Code or any MCP client. Quickstart, the 15 MCP tools, the local HTTP API, command line options and template fields.
 ---
 
 # AgentCut for developers and AI agents
 
 AgentCut has two programmatic interfaces, and both run on your own computer:
 
-1. **MCP server** (`agentcut-mcp`): a stdio Model Context Protocol server with 14 `agentcut_*` tools. Use it from Claude Code, Claude Desktop or any MCP client.
+1. **MCP server** (`agentcut-mcp`): a stdio Model Context Protocol server with 15 `agentcut_*` tools. Use it from Claude Code, Claude Desktop or any MCP client.
 2. **Local HTTP API**: `http://127.0.0.1:7878`, JSON in snake_case, token-protected. Use it from scripts, CI jobs or agents without MCP.
 
 There is no hosted cloud API, no API key to request and no rate limit: the API is the app running on your machine. Source: https://github.com/AmirS2411/agentcut
@@ -44,6 +44,7 @@ Then ask your agent: "Record a walkthrough of creating a new project in our app,
 | `agentcut_status` | App state, version and permissions |
 | `agentcut_list_sources` | Displays, windows, apps and devices you can record |
 | `agentcut_list_templates` | Built-in and custom templates |
+| `agentcut_ask_options` | Ask the user for use case, output, format, frame and audio (the Record screen's choices) as structured questions in Claude |
 | `agentcut_start_recording` | Start with a source, template, mode (`video`, `steps`, `both`) and title |
 | `agentcut_add_step` | Narrate the next action; optional `x`/`y` (0 to 1) to aim the camera |
 | `agentcut_add_marker` | Drop a labelled marker on the timeline |
@@ -56,9 +57,17 @@ Then ask your agent: "Record a walkthrough of creating a new project in our app,
 | `agentcut_dismiss_popups` | Close cookie banners (rejects optional cookies), promo popups and browser bubbles; returns a `page_script` to run in the page |
 | `agentcut_request_permissions` | Trigger the macOS permission prompts |
 
-Typical flow: `agentcut_status` → `agentcut_list_sources` → `agentcut_start_recording` → (call `agentcut_add_step` before each action, pause about 1 second between actions) → `agentcut_stop_recording` → `agentcut_render` or poll `agentcut_get_project` until the render is `done`.
+Typical flow: `agentcut_status` → `agentcut_list_sources` → `agentcut_ask_options` → `agentcut_start_recording` → (call `agentcut_add_step` before each action, pause about 1 second between actions) → `agentcut_stop_recording` → `agentcut_render` or poll `agentcut_get_project` until the render is `done`.
 
 Coordinates are normalized 0 to 1, top-left origin, relative to the recorded area. Browser automation over the Chrome DevTools Protocol does not move the real cursor, so agents driving a browser should pass `x`/`y` with each step.
+
+### Recording options as questions
+
+Most people use AgentCut through Claude, not the app window, so `agentcut_ask_options` brings the Record screen's choices into the chat: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio.
+
+- In clients with MCP elicitation (Claude Code), AgentCut shows a form inside Claude and returns ready `start_args` and `render_args`.
+- In other clients it returns four questions shaped for the agent's own question tool (AskUserQuestion in Claude) and an `answer_map` back to arguments.
+- Agents skip it when the user already said what they want or nobody is there to answer.
 
 ### Browser recordings
 
