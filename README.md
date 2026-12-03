@@ -127,6 +127,7 @@ An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SK
 | `agentcut_status` | App state and permissions |
 | `agentcut_list_sources` | Displays, windows, apps and devices |
 | `agentcut_list_templates` | Built-in and custom templates |
+| `agentcut_ask_options` | Ask the user for use case, output, format, frame and audio (the Record screen's choices) as structured questions in Claude |
 | `agentcut_start_recording` | Start with a source, template, mode (`video`, `guide`, `both`) and title |
 | `agentcut_add_step` | Narrate the next action; optional `x`/`y` (0 to 1) to point the camera |
 | `agentcut_add_marker` | Drop a labelled marker on the timeline |
@@ -138,7 +139,15 @@ An optional agent skill lives in [`skills/agentcut/SKILL.md`](skills/agentcut/SK
 | `agentcut_dismiss_popups` | Close cookie banners (rejects optional cookies), promo popups and browser bubbles; returns a `page_script` to run in the page |
 | `agentcut_request_permissions` | Trigger the macOS permission prompts |
 
-Typical agent flow: `list_sources` → `start_recording` → (work, calling `add_step` before each action) → `stop_recording` → `render`.
+Typical agent flow: `list_sources` → `ask_options` → `start_recording` → (work, calling `add_step` before each action) → `stop_recording` → `render`.
+
+### Recording options as questions
+
+Most people use AgentCut through Claude rather than the app window, so `agentcut_ask_options` brings the Record screen's choices into the chat: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio.
+
+- In clients with MCP elicitation (Claude Code), AgentCut shows a form inside Claude and returns ready `start_args` and `render_args`.
+- In other clients it returns four questions shaped for the agent's own question tool (AskUserQuestion in Claude) and an `answer_map` back to arguments.
+- Agents skip it when the user already said what they want or nobody is there to answer.
 
 ### Browser recordings
 
@@ -151,6 +160,7 @@ Typical agent flow: `list_sources` → `start_recording` → (work, calling `add
 - Main window or menu bar: pick a source, a mode (Video, Step-by-step guide, Video + guide), a template and audio, then Start.
 - `⌃⌥⌘R` starts and stops from anywhere. `⌃⌥⌘S` adds a step for whatever is under the cursor.
 - No floating timer or HUD: AgentCut is built to be driven by agents, so nothing of its own appears on screen while it records. When an agent launches it, the main window stays closed. The menu bar icon shows the recording state.
+- Updates pane: your version, what is new, the latest release and a download button. The version also shows at the bottom of the sidebar and in the menu bar menu.
 - Recordings tab: re-render any take with another template, frame or aspect ratio, play the raw take or export the guide.
 - Updates: AgentCut checks GitHub for a new release once a day and offers the download (turn it off in Settings). Check any time with **Check for Updates…** in the app menu or menu bar (Mac) or Settings and the tray menu (Windows).
 

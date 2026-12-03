@@ -33,6 +33,7 @@ cp "$BIN/AgentCut" "$APP/Contents/MacOS/AgentCut"
 if [ -f "$BIN/agentcut-mcp" ]; then MCP_BIN="$BIN/agentcut-mcp"; else MCP_BIN="$BIN/AgentCutMCP"; fi
 cp "$MCP_BIN" "$APP/Contents/MacOS/agentcut-mcp"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp CHANGELOG.md "$APP/Contents/Resources/CHANGELOG.md"   # shown in Updates
 if [ -n "${AGENTCUT_VERSION:-}" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $AGENTCUT_VERSION" "$APP/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${AGENTCUT_BUILD_NUMBER:-$AGENTCUT_VERSION}" "$APP/Contents/Info.plist"

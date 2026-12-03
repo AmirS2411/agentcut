@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Keep in sync with the macOS app (Resources/Info.plist) and both MCP bridges. -->
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <Authors>Amir Shneider</Authors>
     <Copyright>Amir Shneider</Copyright>
     <LangVersion>latest</LangVersion>

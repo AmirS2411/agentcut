@@ -1,5 +1,5 @@
 // agentcut-mcp: a stdio MCP server that bridges AI agents to the AgentCut app's local API.
-// The app does the capture; this bridge only forwards calls. Same 14 tools as the macOS bridge.
+// The app does the capture; this bridge only forwards calls. Same 15 tools as the macOS bridge.
 
 using System.Diagnostics;
 using System.Net.Http.Headers;
@@ -8,7 +8,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-const string Version = "0.1.3";
+const string Version = "0.1.4";
 var port = Environment.GetEnvironmentVariable("AGENTCUT_PORT") is { Length: > 0 } p ? p : "7878";
 var apiBase = $"http://127.0.0.1:{port}";
 var supportDir = Environment.GetEnvironmentVariable("AGENTCUT_SUPPORT") is { Length: > 0 } s
@@ -20,7 +20,63 @@ var writeOpts = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRe
 var prettyOpts = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, WriteIndented = true };
 var stdout = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
 
+var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+var pendingLines = new Queue<string>();
+string[] supportedVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+var negotiatedVersion = "2025-06-18";
+var clientElicits = false;
+var elicitCounter = 0;
+
 void Log(string msg) => Console.Error.WriteLine($"[agentcut-mcp] {msg}");
+
+string? NextLine() => pendingLines.Count > 0 ? pendingLines.Dequeue() : stdin.ReadLine();
+
+// Shows the user a form in the MCP client (elicitation) and waits for the answer. Null when the client cannot ask.
+JsonObject? Elicit(string message, JsonObject schema)
+{
+    if (!clientElicits) return null;
+    var rid = $"agentcut-elicit-{++elicitCounter}";
+    stdout.WriteLine(new JsonObject
+    {
+        ["jsonrpc"] = "2.0", ["id"] = rid, ["method"] = "elicitation/create",
+        ["params"] = new JsonObject { ["message"] = message, ["requestedSchema"] = schema },
+    }.ToJsonString(writeOpts));
+    string? l;
+    while ((l = stdin.ReadLine()) != null)
+    {
+        JsonObject? m;
+        try { m = JsonNode.Parse(l) as JsonObject; } catch { continue; }
+        if (m == null) continue;
+        if (m["method"] == null && m["id"]?.ToString() == rid)
+        {
+            if (m["result"] is JsonObject r) return r;
+            Log($"elicitation failed: {m["error"]?.ToJsonString()}");
+            clientElicits = false;
+            return null;
+        }
+        if (m["method"]?.ToString() == "ping" && m["id"] != null)
+        {
+            stdout.WriteLine(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = m["id"]!.DeepClone(), ["result"] = new JsonObject() }.ToJsonString(writeOpts));
+            continue;
+        }
+        pendingLines.Enqueue(l);
+    }
+    return null;
+}
+
+// Single-select field: titled options (oneOf) on 2025-11-25, enum + enumNames before.
+JsonObject Choice(string title, (string Value, string Title)[] options, string def)
+{
+    var f = new JsonObject { ["type"] = "string", ["title"] = title, ["default"] = def };
+    if (string.CompareOrdinal(negotiatedVersion, "2025-11-25") >= 0)
+        f["oneOf"] = new JsonArray(options.Select(o => (JsonNode)new JsonObject { ["const"] = o.Value, ["title"] = o.Title }).ToArray());
+    else
+    {
+        f["enum"] = new JsonArray(options.Select(o => (JsonNode)o.Value).ToArray());
+        f["enumNames"] = new JsonArray(options.Select(o => (JsonNode)o.Title).ToArray());
+    }
+    return f;
+}
 
 string Token()
 {
@@ -106,6 +162,9 @@ var tools = new JsonArray(
     Tool("agentcut_list_sources",
         "List recordable sources: displays, windows (with ids), apps (process names) and, on Mac, connected iPhones/iPads. Use before starting a recording.",
         Schema(new JsonObject { ["kind"] = Str("Optional filter", "display", "window", "app", "iphone") })),
+    Tool("agentcut_ask_options",
+        "Ask the user how the recording should look, with the same choices as the AgentCut app's Record screen: use case (template), output (video, guide or both), format (16:9, 9:16, 1:1), frame (browser, laptop, iPhone, none) and audio. In clients that support MCP elicitation (Claude Code) AgentCut shows the form itself and returns ready start_args and render_args. In other clients it returns questions to ask with your own structured question tool (AskUserQuestion in Claude) plus a map back to arguments. Call it before agentcut_start_recording unless the user already said what they want or nobody is there to answer.",
+        Schema(new JsonObject { ["topic"] = Str("What will be recorded, shown with the questions (e.g. 'Create an account on acme.com')") })),
     Tool("agentcut_list_templates",
         "List video templates (onboarding, training, troubleshooting, feature-demo, laptop-showcase, bug-report, mobile-app, mobile-showcase, social-vertical, square-tutorial and custom ones) plus available mockups and aspect ratios.",
         Schema([])),
@@ -177,7 +236,7 @@ var tools = new JsonArray(
 
 const string Instructions = """
 AgentCut records screen activity on this computer and turns it into polished videos and step-by-step guides.
-Workflow: agentcut_list_sources -> agentcut_start_recording (pick a template that matches the use case) -> perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
+Workflow: agentcut_list_sources -> agentcut_ask_options (asks the user for use case, output, format and frame unless they already said or nobody is there to answer) -> agentcut_start_recording -> perform the task, calling agentcut_add_step with a short imperative title before each meaningful action -> agentcut_stop_recording -> agentcut_render (or rely on auto_render) -> share the MP4 / guide paths with the user.
 For browser tasks, drive the browser with Playwright MCP (browser_* tools) when it is available and record the Playwright window (agentcut_list_sources, then source_kind=window with the window id or page title). Use the Claude in Chrome extension only as a fallback: it draws its own indicators and permission popups on the page, and they end up in the video. Record the browser window, not the whole display. Headless check: after the first navigation, agentcut_list_sources(kind=window) must list a window named after the page title; if none appears, Playwright runs headless and there is nothing to film, so relaunch Playwright MCP headed (without --headless) or fall back to Claude in Chrome.
 Before starting, navigate to the first page, call agentcut_dismiss_popups and run its page_script in the page. Run it again if a banner appears later.
 AgentCut shows no window or timer while recording; it is meant to be driven by agents only. Keep steps short ("Click Save", "Enter your email").
@@ -260,6 +319,7 @@ const string PageScript = """"
             return Done(Http("GET", "/sources" + (string.IsNullOrEmpty(k) ? "" : "?kind=" + Uri.EscapeDataString(k))));
         }
         case "agentcut_list_templates": return Done(Http("GET", "/templates"));
+        case "agentcut_ask_options": return AskOptions(a);
         case "agentcut_start_recording":
         {
             var source = new JsonObject { ["kind"] = a["source_kind"]?.ToString() ?? "display" };
@@ -299,6 +359,91 @@ const string PageScript = """"
     }
 }
 
+(JsonNode, bool) AskOptions(JsonObject a)
+{
+    var templates = (Http("GET", "/templates").Json as JsonObject)?["templates"] as JsonArray ?? [];
+    if (templates.Count == 0)
+        foreach (var (id, name, use) in new[] { ("onboarding", "Onboarding", "Onboarding"), ("training", "Training", "Training"), ("troubleshooting", "Troubleshooting", "Troubleshooting"), ("feature-demo", "Feature Demo", "Marketing"), ("laptop-showcase", "Laptop Showcase", "Marketing"), ("bug-report", "Bug Report", "QA / Bug report"), ("mobile-app", "Mobile App", "Mobile"), ("mobile-showcase", "Mobile Showcase", "Mobile"), ("social-vertical", "Social Vertical", "Social"), ("square-tutorial", "Square Tutorial", "Social") })
+            templates.Add(new JsonObject { ["id"] = id, ["name"] = name, ["use_case"] = use });
+    var topic = a["topic"]?.ToString();
+    const string nextStep = "Call agentcut_start_recording with start_args (plus source and title). After agentcut_stop_recording, if render_args is not empty, call agentcut_render with project_id and render_args.";
+
+    var tplOptions = templates.OfType<JsonObject>().Where(t => t["id"] != null).Select(t =>
+    {
+        var id = t["id"]!.ToString(); var name = t["name"]?.ToString() ?? id; var use = t["use_case"]?.ToString() ?? "";
+        return (id, string.IsNullOrEmpty(use) || use == name ? name : $"{name} ({use})");
+    }).ToArray();
+    var schema = new JsonObject
+    {
+        ["type"] = "object",
+        ["properties"] = new JsonObject
+        {
+            ["template"] = Choice("What is the recording for?", tplOptions, "onboarding"),
+            ["mode"] = Choice("What should AgentCut make?", [("both", "Video + step-by-step guide"), ("video", "Video only"), ("steps", "Step-by-step guide only")], "both"),
+            ["aspect"] = Choice("Video format", [("template", "Template default"), ("16:9", "Landscape 16:9"), ("9:16", "Vertical 9:16 (Reels, TikTok, Shorts)"), ("1:1", "Square 1:1"), ("4:3", "4:3"), ("source", "Same as the recorded area")], "template"),
+            ["mockup"] = Choice("Frame around the screen", [("template", "Template default"), ("browser", "Browser window"), ("window", "App window"), ("laptop", "Laptop"), ("iphone", "iPhone"), ("ipad", "iPad"), ("none", "No frame")], "template"),
+            ["system_audio"] = new JsonObject { ["type"] = "boolean", ["title"] = "Record system audio", ["default"] = false },
+            ["microphone"] = new JsonObject { ["type"] = "boolean", ["title"] = "Record the microphone (narration)", ["default"] = false },
+        },
+        ["required"] = new JsonArray("template", "mode"),
+    };
+    var message = "AgentCut recording options" + (string.IsNullOrEmpty(topic) ? "" : $" for: {topic}") + ". Same choices as the Record screen in the AgentCut app.";
+    if (Elicit(message, schema) is { } r)
+    {
+        var action = r["action"]?.ToString() ?? "cancel";
+        if (action != "accept" || r["content"] is not JsonObject c)
+            return (new JsonObject { ["asked_via"] = "elicitation", ["action"] = action, ["next"] = "The user did not choose options. Do not ask again; use the template that fits the task (default onboarding), or ask in chat if it really matters." }, false);
+        var start = new JsonObject(); var render = new JsonObject();
+        if (c["template"]?.ToString() is { Length: > 0 } t) start["template"] = t;
+        if (c["mode"]?.ToString() is { Length: > 0 } md) start["mode"] = md;
+        foreach (var k in new[] { "system_audio", "microphone" }) if (c[k] is JsonValue v && v.TryGetValue<bool>(out var b)) start[k] = b;
+        if (c["aspect"]?.ToString() is { Length: > 0 } asp && asp != "template") render["aspect"] = asp;
+        if (c["mockup"]?.ToString() is { Length: > 0 } mk && mk != "template") render["mockup"] = mk;
+        if (render.Count > 0) start["auto_render"] = false;
+        return (new JsonObject { ["asked_via"] = "elicitation", ["action"] = "accept", ["answers"] = c.DeepClone(), ["start_args"] = start, ["render_args"] = render, ["next"] = nextStep }, false);
+    }
+
+    JsonObject Opt(string label, string desc) => new() { ["label"] = label, ["description"] = desc };
+    JsonObject Q(string header, string question, params JsonObject[] options) => new() { ["header"] = header, ["question"] = question, ["multiSelect"] = false, ["options"] = new JsonArray(options) };
+    var questions = new JsonArray(
+        Q("Use case", "What is this recording for?",
+            Opt("Onboarding / how-to (Recommended)", "Calm zooms, step captions and a guide (template onboarding)"),
+            Opt("Product demo", "Polished launch or feature highlight (template feature-demo)"),
+            Opt("Bug report", "Plain capture at source size for engineers (template bug-report)"),
+            Opt("Social clip", "Vertical 9:16 with a follow camera for Reels, TikTok, Shorts (template social-vertical)")),
+        Q("Output", "What should AgentCut make from the take?",
+            Opt("Video + guide (Recommended)", "An MP4 and a step-by-step guide with screenshots"),
+            Opt("Video only", "Just the MP4"),
+            Opt("Guide only", "Just the step-by-step guide (Markdown and HTML)")),
+        Q("Format", "Which video format?",
+            Opt("Template default (Recommended)", "Use the format the template is built for"),
+            Opt("Landscape 16:9", "YouTube, websites, docs"),
+            Opt("Vertical 9:16", "Reels, TikTok, Shorts"),
+            Opt("Square 1:1", "LinkedIn and feeds")),
+        Q("Frame", "Which frame around the screen?",
+            Opt("Template default (Recommended)", "Use the template's frame"),
+            Opt("Browser window", "Browser frame with the page address"),
+            Opt("Laptop", "Laptop mockup"),
+            Opt("No frame", "Just the screen on the background")));
+    JsonObject M(string k, string v) => new() { [k] = v };
+    var answerMap = new JsonObject
+    {
+        ["Use case"] = new JsonObject { ["Onboarding / how-to (Recommended)"] = M("template", "onboarding"), ["Product demo"] = M("template", "feature-demo"), ["Bug report"] = M("template", "bug-report"), ["Social clip"] = M("template", "social-vertical") },
+        ["Output"] = new JsonObject { ["Video + guide (Recommended)"] = M("mode", "both"), ["Video only"] = M("mode", "video"), ["Guide only"] = M("mode", "steps") },
+        ["Format"] = new JsonObject { ["Template default (Recommended)"] = new JsonObject(), ["Landscape 16:9"] = M("aspect", "16:9"), ["Vertical 9:16"] = M("aspect", "9:16"), ["Square 1:1"] = M("aspect", "1:1") },
+        ["Frame"] = new JsonObject { ["Template default (Recommended)"] = new JsonObject(), ["Browser window"] = M("mockup", "browser"), ["Laptop"] = M("mockup", "laptop"), ["No frame"] = M("mockup", "none") },
+    };
+    return (new JsonObject
+    {
+        ["asked_via"] = "agent",
+        ["next"] = "Ask these four questions with your structured question tool in one call (in Claude: AskUserQuestion). Skip any the user already answered, and skip all of them if nobody is there to answer. Map each answer with answer_map; a typed answer for Use case can name any template in all_templates. aspect and mockup go to agentcut_render; when either is set, start with auto_render=false. Record system audio or the microphone only if the user asks. " + nextStep,
+        ["questions"] = questions,
+        ["answer_map"] = answerMap,
+        ["all_templates"] = new JsonArray(templates.OfType<JsonObject>().Select(t => (JsonNode)new JsonObject { ["id"] = t["id"]?.DeepClone(), ["name"] = t["name"]?.DeepClone(), ["use_case"] = t["use_case"]?.DeepClone(), ["summary"] = t["summary"]?.DeepClone() }).ToArray()),
+        ["defaults"] = new JsonObject { ["template"] = "onboarding", ["mode"] = "both" },
+    }, false);
+}
+
 void Send(JsonObject obj) => stdout.WriteLine(obj.ToJsonString(writeOpts));
 
 if (args.Contains("--help") || args.Contains("-h"))
@@ -308,9 +453,8 @@ if (args.Contains("--help") || args.Contains("-h"))
 }
 
 Log($"started v{Version}");
-var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
 string? line;
-while ((line = stdin.ReadLine()) != null)
+while ((line = NextLine()) != null)
 {
     if (line.Trim().Length == 0) continue;
     JsonObject? msg;
@@ -323,18 +467,24 @@ while ((line = stdin.ReadLine()) != null)
     switch (method)
     {
         case "initialize":
+        {
+            var requested = prms["protocolVersion"]?.ToString() ?? "2025-06-18";
+            negotiatedVersion = supportedVersions.Contains(requested) ? requested : supportedVersions[0];
+            clientElicits = (prms["capabilities"] as JsonObject)?["elicitation"] != null && string.CompareOrdinal(negotiatedVersion, "2025-06-18") >= 0;
+            Log($"client protocol {requested} -> {negotiatedVersion}, elicitation {clientElicits}");
             Send(new JsonObject
             {
                 ["jsonrpc"] = "2.0", ["id"] = id,
                 ["result"] = new JsonObject
                 {
-                    ["protocolVersion"] = prms["protocolVersion"]?.ToString() ?? "2025-06-18",
+                    ["protocolVersion"] = negotiatedVersion,
                     ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
                     ["serverInfo"] = new JsonObject { ["name"] = "agentcut", ["version"] = Version },
                     ["instructions"] = Instructions,
                 },
             });
             break;
+        }
         case "ping":
             Send(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id, ["result"] = new JsonObject() });
             break;

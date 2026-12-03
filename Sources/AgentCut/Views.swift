@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 enum Pane: String, CaseIterable, Identifiable {
-    case record = "Record", projects = "Recordings", templates = "Templates", agents = "AI Agents"
+    case record = "Record", projects = "Recordings", templates = "Templates", agents = "AI Agents", updates = "Updates"
     var id: String { rawValue }
     var icon: String {
         switch self {
@@ -10,6 +10,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .projects: return "film.stack"
         case .templates: return "rectangle.3.group"
         case .agents: return "sparkles"
+        case .updates: return "arrow.down.circle"
         }
     }
 }
@@ -17,6 +18,7 @@ enum Pane: String, CaseIterable, Identifiable {
 struct MainView: View {
     @EnvironmentObject var model: AppModel
     @State private var pane: Pane? = .record
+    @ObservedObject private var updates = UpdateChecker.shared
 
     var body: some View {
         NavigationSplitView {
@@ -24,12 +26,29 @@ struct MainView: View {
                 Label(p.rawValue, systemImage: p.icon).tag(p)
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
+            .safeAreaInset(edge: .bottom) {
+                // Version at the bottom of the sidebar; opens Updates.
+                Button { pane = .updates } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("AgentCut \(updates.currentVersion)").font(.caption).foregroundStyle(.secondary)
+                        if case .available(let v) = updates.status {
+                            Text("Update available: \(v)").font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .help("Version and updates")
+            }
         } detail: {
             switch pane ?? .record {
             case .record: RecordView()
             case .projects: ProjectsView()
             case .templates: TemplatesView()
             case .agents: AgentsView()
+            case .updates: UpdatesView()
             }
         }
         .task {
@@ -524,7 +543,7 @@ struct AgentsView: View {
                 CodeBox(title: "Claude Code", code: claudeCodeCommand)
                 CodeBox(title: "Claude Desktop (claude_desktop_config.json)", code: desktopConfig)
                 CodeBox(title: "Local HTTP API", code: curlExample)
-                Text("Typical agent flow: agentcut_list_sources → agentcut_start_recording → (agent works, calling agentcut_add_step before each action) → agentcut_stop_recording → agentcut_render.")
+                Text("Typical agent flow: agentcut_list_sources → agentcut_ask_options (the Record screen's choices, asked as questions in Claude) → agentcut_start_recording → (agent works, calling agentcut_add_step before each action) → agentcut_stop_recording → agentcut_render.")
                     .font(.callout)
                 Text("Browser tasks: let the agent drive a Playwright browser (Playwright MCP) rather than the Claude in Chrome extension, which draws its own indicators and permission popups on the page and ends up in the video. AgentCut closes cookie banners, promo popups and browser bubbles by itself before and during the take (agentcut_dismiss_popups runs it on demand).")
                     .font(.callout).foregroundStyle(.secondary)

@@ -134,6 +134,12 @@ jobs:
           Updating from 0.1.1 or earlier: grant Screen Recording and Accessibility once more (if AgentCut still shows
           "Permissions needed", click Reset in that banner, turn AgentCut on again, then Relaunch).
           EOF
+          # Put this version's CHANGELOG.md section first ("## What's new" is what the app's Updates pane shows).
+          awk -v v="$VERSION" '/^## /{ if (p) exit; p = ($2 == v); next } p' CHANGELOG.md > build/changes.md || true
+          if [ -s build/changes.md ]; then
+            { printf "## What's new\n\n"; cat build/changes.md; printf "\n"; cat build/notes.md; } > build/notes2.md
+            mv build/notes2.md build/notes.md
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" build/AgentCut-*.dmg build/AgentCut-*.dmg.sha256 --clobber
             gh release edit "$TAG" --title "AgentCut $VERSION" --notes-file build/notes.md
