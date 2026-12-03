@@ -30,6 +30,14 @@ public static class ApiToken
             return _value = t;
         }
     }
+
+    /// Constant-time comparison so response timing does not leak how much of a guessed token matched.
+    public static bool Matches(string? candidate)
+    {
+        if (candidate == null) return false;
+        return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(candidate), System.Text.Encoding.UTF8.GetBytes(Value));
+    }
 }
 
 public sealed class HttpRequest

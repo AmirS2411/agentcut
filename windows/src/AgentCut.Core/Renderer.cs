@@ -346,17 +346,31 @@ public static class StepShots
 
 public static class GuideExporter
 {
+    /// Step titles come from on-screen UI Automation labels, so a web page can put markup in them.
+    /// Escape Markdown/HTML syntax so guide.md stays plain text in any renderer.
+    public static string MdEscape(string s)
+    {
+        var sb = new StringBuilder(s.Length + 8);
+        foreach (var ch in s)
+        {
+            if ("\\`*_[]()<>#!|".IndexOf(ch) >= 0) sb.Append('\\').Append(ch);
+            else if (ch == '\n' || ch == '\r') sb.Append(' ');
+            else sb.Append(ch);
+        }
+        return sb.ToString();
+    }
+
     public static (string Markdown, string Html) Export(ProjectMeta meta, List<Step> steps)
     {
         var dir = ProjectStore.Dir(meta.Id);
         var local = meta.CreatedAt.ToLocalTime();
         var date = local.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) + " at " + local.ToString("h:mm tt", CultureInfo.InvariantCulture);
-        var md = new StringBuilder($"# {meta.Title}\n\n_{steps.Count} steps · recorded {date} · {meta.SourceDescription}_\n\n");
+        var md = new StringBuilder($"# {MdEscape(meta.Title)}\n\n_{steps.Count} steps · recorded {date} · {MdEscape(meta.SourceDescription)}_\n\n");
         for (var i = 0; i < steps.Count; i++)
         {
             var s = steps[i];
-            md.Append($"## Step {i + 1}: {s.Title}\n\n");
-            if (s.Detail != null) md.Append($"{s.Detail}\n\n");
+            md.Append($"## Step {i + 1}: {MdEscape(s.Title)}\n\n");
+            if (s.Detail != null) md.Append($"{MdEscape(s.Detail)}\n\n");
             if (s.Screenshot != null) md.Append($"![Step {i + 1}]({s.Screenshot})\n\n");
         }
         var mdPath = Path.Combine(dir, "guide.md");

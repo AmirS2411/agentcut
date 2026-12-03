@@ -375,13 +375,27 @@ enum StepShots {
 }
 
 enum GuideExporter {
+    /// Step titles come from on-screen accessibility labels, so a web page can put markup in them.
+    /// Escape Markdown/HTML syntax so guide.md stays plain text in any renderer.
+    static func mdEscape(_ s: String) -> String {
+        var out = ""
+        for ch in s {
+            switch ch {
+            case "\\", "`", "*", "_", "[", "]", "(", ")", "<", ">", "#", "!", "|": out.append("\\"); out.append(ch)
+            case "\n", "\r": out.append(" ")
+            default: out.append(ch)
+            }
+        }
+        return out
+    }
+
     static func export(meta: ProjectMeta, steps: [Step]) throws -> (URL, URL) {
         let dir = ProjectStore.dir(meta.id)
         let date = meta.createdAt.formatted(date: .long, time: .shortened)
-        var md = "# \(meta.title)\n\n_\(steps.count) steps · recorded \(date) · \(meta.sourceDescription)_\n\n"
+        var md = "# \(mdEscape(meta.title))\n\n_\(steps.count) steps · recorded \(date) · \(mdEscape(meta.sourceDescription))_\n\n"
         for (i, s) in steps.enumerated() {
-            md += "## Step \(i + 1): \(s.title)\n\n"
-            if let d = s.detail { md += "\(d)\n\n" }
+            md += "## Step \(i + 1): \(mdEscape(s.title))\n\n"
+            if let d = s.detail { md += "\(mdEscape(d))\n\n" }
             if let shot = s.screenshot { md += "![Step \(i + 1)](\(shot))\n\n" }
         }
         let mdURL = dir.appendingPathComponent("guide.md")

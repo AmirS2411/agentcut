@@ -15,6 +15,16 @@ enum APIToken {
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
         return t
     }()
+
+    /// Constant-time comparison so response timing does not leak how much of a guessed token matched.
+    static func matches(_ candidate: String?) -> Bool {
+        guard let candidate else { return false }
+        let a = Array(candidate.utf8), b = Array(value.utf8)
+        guard a.count == b.count else { return false }
+        var diff: UInt8 = 0
+        for i in 0..<a.count { diff |= a[i] ^ b[i] }
+        return diff == 0
+    }
 }
 
 // MARK: - Minimal HTTP
